@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MakeCode Arcade 遊戲開發全攻略 — 從零開始到融合創作（完整細節版）</title>
+<style>
+  :root {
+    --ink: #1c2733;
+    --muted: #5a6b7a;
+    --line: #dfe7ee;
+    --green: #2f9e44;
+    --blue: #1971c2;
+    --red: #e03131;
+    --bg: #f7f9fb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.75;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 24px 72px;
+    background: #fff;
+    box-shadow: 0 2px 16px rgba(0,0,0,.04);
+  }
+  h1 { font-size: 30px; line-height: 1.35; margin: 6px 0 8px; }
+  h2 {
+    font-size: 23px;
+    margin: 48px 0 12px;
+    padding-top: 18px;
+    border-top: 3px solid var(--green);
+  }
+  h3 { font-size: 18px; margin: 24px 0 8px; color: var(--blue); }
+  h4 { font-size: 15.5px; margin: 16px 0 6px; color: #34495e; }
+  p { margin: 8px 0; }
+  .sub { color: var(--muted); font-size: 16px; }
+  .goal { background: #eef7f0; border-left: 5px solid var(--green); padding: 12px 16px; margin: 14px 0; border-radius: 0 8px 8px 0; }
+  .goal b { color: var(--green); }
+  .why { background: #eef4fb; border-left: 5px solid var(--blue); padding: 12px 16px; margin: 14px 0; border-radius: 0 8px 8px 0; }
+  .why b { color: var(--blue); }
+  .try { background: #fff7e6; border-left: 5px solid #f08c00; padding: 12px 16px; margin: 14px 0; border-radius: 0 8px 8px 0; }
+  .try b { color: #d97706; }
+  .stuck { background: #fff0f0; border-left: 5px solid var(--red); padding: 12px 16px; margin: 14px 0; border-radius: 0 8px 8px 0; }
+  .stuck b { color: var(--red); }
+  ol, ul { margin: 8px 0 8px 22px; padding: 0; }
+  li { margin: 5px 0; }
+  code {
+    background: #eef1f4;
+    color: var(--ink);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.92em;
+  }
+  .blk code {
+    background: rgba(255, 255, 255, .92);
+    color: #1c2733;
+    border: 1px solid rgba(0,0,0,.15);
+  }
+  .tag {
+    display: inline-block;
+    background: #e7f5ff;
+    color: #1971c2;
+    border-radius: 20px;
+    padding: 2px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-right: 6px;
+    margin-bottom: 4px;
+  }
+  .tag.lv1 { background: #ebfbee; color: #2b8a3e; }
+  .tag.lv2 { background: #e7f5ff; color: #1971c2; }
+  .tag.lv3 { background: #fff4e6; color: #d9480f; }
+  .tag.lv4 { background: #f3f0ff; color: #6741d9; }
+  .tag.mix { background: #fff0f6; color: #c2255c; }
+
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14.5px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  th { background: #f1f4f7; }
+
+  .toc {
+    background: #f7f9fb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin: 18px 0;
+  }
+  .toc a { color: var(--blue); text-decoration: none; font-weight: 500; }
+  .toc a:hover { text-decoration: underline; }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .toc-box {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .toc-box b { display: block; margin-bottom: 4px; color: var(--ink); }
+
+  /* ===== 雙欄積木 vs JS 對照區 ===== */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 14px;
+    margin: 14px 0 18px;
+    align-items: stretch;
+  }
+  .compare-col {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .compare-head {
+    background: #eef2f6;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .compare-col .block-canvas {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    flex: 1;
+  }
+  .js-pane {
+    background: #1e293b;
+    color: #e2e8f0;
+    margin: 0;
+    padding: 12px 14px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 460px;
+    flex: 1;
+    white-space: pre;
+  }
+  .js-pane .kw { color: #93c5fd; font-weight: 600; }
+  .js-pane .fn { color: #fde68a; }
+  .js-pane .str { color: #86efac; }
+  .js-pane .num { color: #fca5a5; }
+  .js-pane .cm { color: #94a3b8; }
+  .js-toggle-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 14px;
+  }
+  .js-toggle-btn {
+    background: #1e293b;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .js-toggle-btn:hover { background: #334155; }
+  body.hide-js .compare-grid { grid-template-columns: 1fr; }
+  body.hide-js .compare-col.js-col,
+  body.hide-js .js-section { display: none; }
+  .js-section { margin: 14px 0 18px; }
+  @media (max-width: 780px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== MakeCode Arcade 假積木 (HTML/CSS Blocks) ===== */
+  .block-canvas {
+    background: #f4f6f8;
+    background-image: radial-gradient(#d5dde5 1px, transparent 1px);
+    background-size: 16px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 12px 0 18px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .block-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .stack {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 240px;
+  }
+
+  /* 分類顏色 */
+  .c-loops      { --blk: #20a55a; --blk-dark: #167c42; }
+  .c-sprites    { --blk: #1e88e5; --blk-dark: #1463aa; }
+  .c-controller { --blk: #d83b01; --blk-dark: #a52d00; }
+  .c-game       { --blk: #7c5295; --blk-dark: #5a396d; }
+  .c-info       { --blk: #cf4c86; --blk-dark: #9e3463; }
+  .c-scene      { --blk: #287271; --blk-dark: #1b5251; }
+  .c-music      { --blk: #e65100; --blk-dark: #b23c00; }
+  .c-logic      { --blk: #0097a7; --blk-dark: #006f7a; }
+  .c-vars       { --blk: #c92a2a; --blk-dark: #961d1d; }
+  .c-math       { --blk: #8e24aa; --blk-dark: #66177b; }
+  .c-func       { --blk: #2b5b84; --blk-dark: #1d405e; }
+  .c-arrays     { --blk: #e64a19; --blk-dark: #b3350f; }
+  .c-anim       { --blk: #00838f; --blk-dark: #005b63; }
+
+  .blk {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    background: var(--blk, #1e88e5);
+    color: #fff;
+    border: 1.5px solid var(--blk-dark, rgba(0,0,0,.22));
+    border-radius: 5px;
+    font-weight: 600;
+    margin-bottom: -1px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.15);
+    white-space: nowrap;
+  }
+  .blk-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 5px 10px;
+  }
+  .blk.hat {
+    border-radius: 14px 14px 5px 5px;
+    margin-top: 2px;
+  }
+  .blk.hat > .blk-head {
+    padding: 7px 12px 6px;
+  }
+  .blk-body {
+    margin-left: 14px;
+    padding: 4px 6px 4px 4px;
+    background: #f4f6f8;
+    border-left: 3px solid var(--blk-dark);
+    border-top: 1px solid rgba(0,0,0,.12);
+    border-bottom: 1px solid rgba(0,0,0,.12);
+    border-radius: 4px 0 0 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 22px;
+    min-width: 180px;
+  }
+  .blk-mid { padding: 4px 10px; font-size: 13px; }
+  .blk-foot { height: 9px; width: 100%; }
+
+  .val {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #fff;
+    color: #1c2733;
+    border-radius: 12px;
+    padding: 1px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(0,0,0,.18);
+  }
+  .val.str { color: #1b5e20; }
+  .val.num { color: #1565c0; }
+  .val.drop {
+    background: rgba(255,255,255,.22);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 4px;
+    padding: 1px 7px;
+  }
+  .val.drop::after { content: " ▾"; font-size: 10px; opacity: .9; }
+  .val.var {
+    background: #c92a2a;
+    color: #fff;
+    border: 1px solid #961d1d;
+  }
+  .val.pill {
+    background: var(--blk, #8e24aa);
+    color: #fff;
+    border: 1px solid rgba(0,0,0,.25);
+  }
+  .val.hex {
+    border-radius: 3px;
+    clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0% 50%);
+    padding: 2px 12px;
+    background: var(--blk, #0097a7);
+    color: #fff;
+    border: none;
+  }
+  .val.img-chip {
+    background: #fff3bf;
+    color: #8f4700;
+    border: 1px solid #f08c00;
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  .fusion-card {
+    border: 2px solid #f06595;
+    background: #fff9fb;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 18px 0;
+  }
+  .fusion-card h3 { color: #c2255c; margin-top: 0; }
+  .legend-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .legend-item {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 6px; color: #fff; font-size: 13px; font-weight: 700;
+  }
+  .back-top {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: var(--blue);
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 24px;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(0,0,0,.18);
+    z-index: 999;
+  }
+  .back-top:hover { background: #155a9c; }
+  @media print {
+    body { background: #fff; }
+    .wrap { max-width: none; padding: 0; box-shadow: none; }
+    h2 { break-before: page; }
+    .block-canvas { break-inside: avoid; }
+    .back-top { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+
+<h1>MakeCode Arcade 遊戲開發全攻略（完整細節版）</h1>
+<p class="sub">從零開始到融合創作 · 11 款精選遊戲由淺入深 · 全變數／函式中文化 · 完整 HTML 積木教學</p>
+<p>
+  <span class="tag lv1">入門篇（單元 1–3）</span>
+  <span class="tag lv2">進階篇（單元 4–6）</span>
+  <span class="tag lv3">動作物理篇（單元 7–9）</span>
+  <span class="tag lv4">平台地圖篇（單元 10–11）</span>
+  <span class="tag mix">融合創作篇（單元 12）</span>
+</p>
+
+<p>這份講義參考「從零開始」的結構編寫：<b>想要做到什麼功能，就堆疊什麼積木</b>。資料夾內的 11 個 MakeCode Arcade 遊戲已經全部完成<b>變數、函式、角色種類、對話文字中文化</b>，並且每個單元都把「初始化」、「控制」、「生成」、「碰撞」、「更新迴圈」與「過關/結束」拆解成完整積木，不省略關鍵步驟。</p>
+<div class="js-toggle-bar">
+  <button class="js-toggle-btn" onclick="document.body.classList.toggle('hide-js')">⇄ 顯示 / 隱藏 JavaScript 雙欄對照區</button>
+  <span class="sub" style="font-size:13.5px;">（預設同時顯示「左：中文積木 / 右：JS 程式」，初學者可點擊暫時隱藏 JS）</span>
+</div>
+
+<div class="toc">
+  <b>課程地圖與單元一覽</b>
+  <div class="toc-grid">
+    <div class="toc-box">
+      <b>第 0 課：暖身準備</b>
+      <ol start="0">
+        <li><a href="#u0">認識積木顏色與中文化規則</a></li>
+      </ol>
+      <b>第一階段：入門篇（移動、碰撞、關卡）</b>
+      <ol>
+        <li><a href="#u1">吃水果大作戰（eat-the-fruit.js）</a></li>
+        <li><a href="#u2">搶吃櫻桃大闖關（level-up.js）</a></li>
+        <li><a href="#u3">貪吃公主（eater-princess.js）</a></li>
+      </ol>
+    </div>
+    <div class="toc-box">
+      <b>第二階段：進階篇（射擊、反彈、陣列）</b>
+      <ol start="4">
+        <li><a href="#u4">太空毀滅者（space-destroyer.js）</a></li>
+        <li><a href="#u5">接球大挑戰（catch.js）</a></li>
+        <li><a href="#u6">記憶力大考驗（memory.js）</a></li>
+      </ol>
+      <b>第三階段：動作物理篇（重力、動畫、視差）</b>
+      <ol start="7">
+        <li><a href="#u7">笨鳥先飛鴨（falling duck.js）</a></li>
+        <li><a href="#u8">熱氣球歷險記（hot-air-balloon.js）</a></li>
+        <li><a href="#u9">小兔跑酷（bunny-hop.js）</a></li>
+      </ol>
+    </div>
+    <div class="toc-box">
+      <b>第四階段：平台地圖篇（磚塊、AI、狀態機）</b>
+      <ol start="10">
+        <li><a href="#u10">跳跳貓咪（cat-jumper.js）</a></li>
+        <li><a href="#u11">二段跳冒險王（jumpy-platformer.js）</a></li>
+      </ol>
+      <b>第五階段：融合創作、進階設計與收尾</b>
+      <ol start="12">
+        <li><a href="#u12">遊戲大融合：完整藍圖與實作！</a></li>
+        <li><a href="#u13">遊戲設計黃金工坊：8 大高手技巧</a></li>
+        <li><a href="#u14">收尾：測試清單、分享與創作工作表</a></li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 單元 0 ==================== -->
+<h2 id="u0">單元 0：開始之前 — 認識積木顏色與中文化規則</h2>
+<p>打開 <a href="https://arcade.makecode.com/" target="_blank" rel="noopener">MakeCode Arcade</a> 按「新增專案」。左邊是工具箱（積木分類），中間是工作區，右邊是模擬器（螢幕解析度固定為 <b>160 × 120</b> 像素）。</p>
+<div class="legend-grid">
+  <span class="legend-item" style="background:#20a55a">迴圈 / 當啟動時</span>
+  <span class="legend-item" style="background:#1e88e5">角色 (Sprites)</span>
+  <span class="legend-item" style="background:#d83b01">控制器 (Controller)</span>
+  <span class="legend-item" style="background:#7c5295">遊戲 (Game)</span>
+  <span class="legend-item" style="background:#cf4c86">資訊 (Info)</span>
+  <span class="legend-item" style="background:#287271">場景 (Scene)</span>
+  <span class="legend-item" style="background:#e65100">音效 (Music)</span>
+  <span class="legend-item" style="background:#0097a7">邏輯 (Logic)</span>
+  <span class="legend-item" style="background:#c92a2a">變數 (Variables)</span>
+  <span class="legend-item" style="background:#8e24aa">數學 (Math)</span>
+  <span class="legend-item" style="background:#2b5b84">函式 (Functions)</span>
+  <span class="legend-item" style="background:#e64a19">陣列 (Arrays)</span>
+  <span class="legend-item" style="background:#00838f">動畫 (Animation)</span>
+</div>
+<div class="why"><b>MakeCode 座標小常識：</b>畫面左上角是 <code>(0, 0)</code>，往右 <code>x</code> 增加（最大 160），往下 <code>y</code> 增加（最大 120）。所以「往上跳」速度 <code>vy</code> 是<b>負數</b>，而「重力」加速度 <code>ay</code> 是<b>正數</b>！</div>
+
+<h3>新手必學 3 個編輯器技巧</h3>
+<ol>
+  <li><b>建立自訂角色種類（例如 <code>塔可</code>、<code>金幣</code>、<code>撞撞怪</code>）：</b>點開角色積木上的「種類」下拉選單（預設是 <code>玩家</code>），選最下面的「<b>新增種類…</b>」，直接輸入中文名稱即可！</li>
+  <li><b>設定地圖「牆壁」與「佔位磚」：</b>在單元 5、10、11 會用到地圖編輯器。要擋住主角或觸發 <code>撞到牆壁</code> 的磚塊（如地板、平台），必須點一下工具列的「<b>牆壁</b>」畫筆塗成紅色；而像「出生點」「金幣磚」「怪物磚」這種佔位磚<b>不要設為牆壁</b>，程式掃描生成角色後會把它擦成空氣磚！</li>
+  <li><b>找不到動畫積木？</b>點擊工具箱最底下的「<b>進階 → 擴展 (Extensions)</b>」，搜尋 <code>animation</code> 並加入，就會多出「動畫」積木分類。</li>
+</ol>
+
+<h3>MakeCode 物理與角色屬性速查表</h3>
+<table>
+  <tr><th>屬性 / 旗標</th><th>意義</th><th>常見用法</th></tr>
+  <tr><td><code>vx</code> / <code>vy</code></td><td>水平 / 垂直速度（像素/秒）</td><td><code>vy = -150</code> 往上跳；<code>vx = -100</code> 往左跑</td></tr>
+  <tr><td><code>ax</code> / <code>ay</code></td><td>水平 / 垂直加速度</td><td><code>ay = 300</code> 模擬重力往下掉；<code>ay = -50</code> 熱氣球上升浮力</td></tr>
+  <tr><td><code>z</code>（圖層深度）</td><td>前後遮擋順序（數字越大越前面）</td><td>太陽 <code>-20</code> → 遠山 <code>-15</code> → 雲 <code>-10</code> → 主角 <code>100</code></td></tr>
+  <tr><td><code>停留在畫面內</code></td><td>不讓角色走出 160×120 螢幕外</td><td>射擊或撿東西遊戲的主角必開</td></tr>
+  <tr><td><code>撞牆反彈</code></td><td>碰到地圖牆壁或螢幕邊緣會彈回來</td><td>單元 5 接球遊戲的球體物理</td></tr>
+  <tr><td><code>幽靈 (Ghost)</code></td><td>開啟後不參與任何碰撞事件</td><td>裝飾用的雲、太陽、背景小蛇，或受傷後暫時無敵</td></tr>
+  <tr><td><code>自動銷毀</code></td><td>飛出螢幕後自動刪除</td><td>避免大量飛出畫面的投射物拖慢模擬器</td></tr>
+</table>
+
+<h3>4 種碰撞偵測積木怎麼選？</h3>
+<table>
+  <tr><th>積木名稱</th><th>觸發時機</th><th>適用場景</th></tr>
+  <tr><td><code>當 A 碰到 B 時</code></td><td>兩個角色圖片重疊</td><td>吃食物、子彈打敵人、踩頭擊殺</td></tr>
+  <tr><td><code>當 角色 重疊到 磚塊</code></td><td>角色踩進某種地圖磚塊</td><td>踩到終點門過關、掉進岩漿扣命</td></tr>
+  <tr><td><code>當 角色 撞到牆壁</code></td><td>角色撞到「設為牆壁」的磚塊</td><td>接球遊戲的球掉到地板磚塊扣命</td></tr>
+  <tr><td><code>角色 正撞到 某方向牆壁</code></td><td>在「當遊戲更新時」持續檢查</td><td>判斷主角是否站在地上（底部）、或是否貼牆（左/右）</td></tr>
+</table>
+
+<h3>新手最常找不到的 6 個關鍵積木（工具箱位置對照）</h3>
+<table>
+  <tr><th>講義寫法</th><th>MakeCode 實際積木組合</th><th>要去哪裡找？</th></tr>
+  <tr><td><b>「未著地」</b></td><td><code>非 &lt;主角 正撞到 [底部] 牆壁&gt;</code></td><td><b>邏輯</b> 的 <code>非 &lt;...&gt;</code> ＋ <b>場景</b> 的 <code>&lt;角色 正撞到 底部 牆壁&gt;</code></td></tr>
+  <tr><td><code>餘數</code> / <code>無條件捨去</code> / <code>絕對值</code> / <code>限制範圍</code></td><td><code>a 除以 b 的餘數</code>、<code>無條件捨去</code>、<code>絕對值</code>、<code>限制在 min 到 max</code></td><td>全部在 <b>數學 (Math)</b> 分類（部分積木需點開「更多」或下拉選單）</td></tr>
+  <tr><td><code>陣列[索引]</code></td><td><code>從 [清單] 取得索引 [0] 的值</code></td><td><b>進階 → 陣列 (Arrays)</b></td></tr>
+  <tr><td><code>圖片水平翻轉 (flipX)</code></td><td><code>將 [角色圖片] 水平翻轉</code></td><td><b>進階 → 圖片 (Images)</b> 裡的 <code>翻轉圖片</code></td></tr>
+  <tr><td><code>跟隨主角</code></td><td><code>設定 [蜜蜂] 跟隨 [跳跳貓] 速度 [50]</code></td><td><b>角色 (Sprites)</b> 下半部「物理/位置」區塊</td></tr>
+  <tr><td><code>路徑動畫 "c 0 -100 0 100 0 0"</code></td><td><code>讓 [火球] 沿路徑移動 "c 0 -100 0 100 0 0"</code></td><td><b>進階 → 擴展 → animation</b>（<code>c</code> 代表貝茲曲線：先往上 100 再往下 100 回到原點）</td></tr>
+</table>
+
+<h3>積木 ⇄ JavaScript 雙欄對照入門</h3>
+<div class="compare-grid">
+  <div class="compare-col">
+    <div class="compare-head">左欄：中文積木 (Blocks)</div>
+    <div class="block-canvas">
+      <div class="blk hat c-loops">
+        <div class="blk-head">當啟動時</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">主角</span> = <span class="val pill c-sprites">建立角色 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">1</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+  <div class="compare-col js-col">
+    <div class="compare-head">右欄：對應 JavaScript 程式</div>
+    <pre class="js-pane"><span class="cm">// 「當啟動時」在 JS 就是最外層直接執行的程式</span>
+<span class="kw">let</span> 主角 = sprites.<span class="fn">create</span>(img<span class="str">`...`</span>, SpriteKind.Player)
+info.<span class="fn">changeScoreBy</span>(<span class="num">1</span>)</pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 1 ==================== -->
+<h2 id="u1">單元一：吃水果大作戰 <span class="tag lv1">入門</span> <small>（eat-the-fruit.js）</small></h2>
+<div class="goal"><b>想要：</b>控制主角在畫面上四向移動，閃避從左右飛出來的兩隻怪物，同時吃掉從左邊飛出來的草莓來加分！</div>
+
+<table>
+  <tr><th>中文變數 / 種類</th><th>原 JS 名稱</th><th>型態</th><th>用途說明</th></tr>
+  <tr><td><code>主角</code></td><td>mySprite</td><td>角色 (Sprite)</td><td>玩家操控的角色，種類為「玩家」</td></tr>
+  <tr><td><code>投射物</code></td><td>projectile</td><td>角色 (Sprite)</td><td>每 500 毫秒從側邊產生的怪物或草莓</td></tr>
+  <tr><td><code>隨機選擇</code></td><td>choice</td><td>數字 (Number)</td><td>隨機 1~3，決定飛出怪獸 1、怪獸 2 或草莓</td></tr>
+</table>
+
+<h3>步驟 1：設定背景、主角與初始生命值</h3>
+<div class="block-canvas">
+  <div class="blk hat c-loops">
+    <div class="blk-head">當啟動時</div>
+    <div class="blk-body">
+      <div class="blk c-scene"><div class="blk-head">設定背景顏色為 <span class="val num">13</span>（淺灰白）</div></div>
+      <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">主角</span> 設為 <span class="val pill c-sprites">建立角色 圖像 <span class="val img-chip">小女孩</span> 種類 <span class="val drop">玩家</span></span></div></div>
+      <div class="blk c-controller"><div class="blk-head">用方向鍵控制 <span class="val var">主角</span> 速度 vx <span class="val num">100</span> vy <span class="val num">100</span></div></div>
+      <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">主角</span> <span class="val drop">停留在畫面內</span> 為 <span class="val drop">開啟</span></div></div>
+      <div class="blk c-info"><div class="blk-head">設定生命值為 <span class="val num">3</span></div></div>
+    </div>
+    <div class="blk-foot"></div>
+  </div>
+</div>
+
+<h3>步驟 2：每 0.5 秒隨機生成怪物或草莓</h3>
+<div class="block-canvas">
+  <div class="blk hat c-game">
+    <div class="blk-head">每隔 <span class="val num">500</span> 毫秒更新一次</div>
+    <div class="blk-body">
+      <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">隨機選擇</span> 設為 <span class="val pill c-math">隨機取數 <span class="val num">1</span> 到 <span class="val num">3</span></span></div></div>
+      <div class="blk c-logic">
+        <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">隨機選擇</span> = <span class="val num">1</span></span> 那麼</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">投射物</span> 設為 <span class="val pill c-sprites">從側邊發射投射物 <span class="val img-chip">怪獸1</span> vx <span class="val num">-60</span> vy <span class="val num">0</span></span></div></div>
+        </div>
+        <div class="blk-mid">否則如果 <span class="val hex c-logic"><span class="val var">隨機選擇</span> = <span class="val num">2</span></span> 那麼</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">投射物</span> 設為 <span class="val pill c-sprites">從側邊發射投射物 <span class="val img-chip">怪獸2</span> vx <span class="val num">60</span> vy <span class="val num">0</span></span></div></div>
+        </div>
+        <div class="blk-mid">否則</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">投射物</span> 設為 <span class="val pill c-sprites">從側邊發射投射物 <span class="val img-chip">草莓</span> vx <span class="val num">55</span> vy <span class="val num">0</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">投射物</span> 種類為 <span class="val drop">食物</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+      <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">投射物</span> <span class="val drop">y 座標</span> 為 <span class="val pill c-math">隨機取數 <span class="val num">10</span> 到 <span class="val num">110</span></span></div></div>
+    </div>
+    <div class="blk-foot"></div>
+  </div>
+</div>
+
+<h3>步驟 3：重疊事件（吃到草莓 vs 撞到怪物）</h3>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">食物</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">1</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">另一個角色</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head"><span class="val var">角色</span> 開始特效 <span class="val drop">愛心</span> 持續 <span class="val num">100</span> 毫秒</div></div>
+          <div class="blk c-music"><div class="blk-head">播放音效 <span class="val drop">叮咚 (baDing)</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">投射物</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-info"><div class="blk-head">生命值改變 <span class="val num">-1</span></div></div>
+          <div class="blk c-scene"><div class="blk-head">鏡頭震動 強度 <span class="val num">4</span> 持續 <span class="val num">500</span> 毫秒</div></div>
+          <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">另一個角色</span> 特效 <span class="val drop">泡泡</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why"><b>為什麼：</b><code>從側邊發射投射物</code> 會看 <code>vx</code> 的正負決定出生邊緣：<code>vx &gt; 0</code>（向右飛）會從螢幕左邊出生；<code>vx &lt; 0</code>（向左飛）會從螢幕右邊出生，飛出畫面後會自動銷毀不佔記憶體。</div>
+<div class="try"><b>試試看：</b>如果把草莓的 <code>vx</code> 改成 <code>-55</code>，草莓就會從右邊飛出來囉！</div>
+
+<div class="js-section">
+<h3>完整 JavaScript 程式碼對照（對應上方全部積木）</h3>
+  <div class="compare-col js-col">
+    <div class="compare-head">完整 JavaScript（eat-the-fruit.js · 圖片已精簡為 img`...`）</div>
+    <pre class="js-pane">sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Projectile, <span class="kw">function</span> (sprite, otherSprite) {
+    info.<span class="fn">changeLifeBy</span>(<span class="num">-1</span>)
+    scene.<span class="fn">cameraShake</span>(<span class="num">4</span>, <span class="num">500</span>)
+    otherSprite.<span class="fn">destroy</span>(effects.bubbles)
+})
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Food, <span class="kw">function</span> (sprite, otherSprite) {
+    info.<span class="fn">changeScoreBy</span>(<span class="num">1</span>)
+    otherSprite.<span class="fn">destroy</span>()
+    sprite.<span class="fn">startEffect</span>(effects.hearts, <span class="num">100</span>)
+    music.baDing.<span class="fn">play</span>()
+})
+<span class="kw">let</span> projectile: Sprite = <span class="kw">null</span>
+<span class="kw">let</span> choice = <span class="num">0</span>
+scene.<span class="fn">setBackgroundColor</span>(<span class="num">13</span>)
+<span class="kw">let</span> mySprite = sprites.<span class="fn">create</span>(img<span class="str">`...主角`</span>, SpriteKind.Player)
+controller.<span class="fn">moveSprite</span>(mySprite, <span class="num">100</span>, <span class="num">100</span>)
+mySprite.<span class="fn">setStayInScreen</span>(<span class="kw">true</span>)
+info.<span class="fn">setLife</span>(<span class="num">3</span>)
+game.<span class="fn">onUpdateInterval</span>(<span class="num">500</span>, <span class="kw">function</span> () {
+    choice = <span class="fn">randint</span>(<span class="num">1</span>, <span class="num">3</span>)
+    <span class="kw">if</span> (choice == <span class="num">1</span>) {
+        projectile = sprites.<span class="fn">createProjectileFromSide</span>(img<span class="str">`...怪獸1`</span>, <span class="num">-60</span>, <span class="num">0</span>)
+    } <span class="kw">else if</span> (choice == <span class="num">2</span>) {
+        projectile = sprites.<span class="fn">createProjectileFromSide</span>(img<span class="str">`...怪獸2`</span>, <span class="num">60</span>, <span class="num">0</span>)
+    } <span class="kw">else</span> {
+        projectile = sprites.<span class="fn">createProjectileFromSide</span>(img<span class="str">`...草莓`</span>, <span class="num">55</span>, <span class="num">0</span>)
+        projectile.<span class="fn">setKind</span>(SpriteKind.Food)
+    }
+    projectile.y = <span class="fn">randint</span>(<span class="num">10</span>, <span class="num">110</span>)
+})</pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 2 ==================== -->
+<h2 id="u2">單元二：搶吃櫻桃大闖關 <span class="tag lv1">入門</span> <small>（level-up.js）</small></h2>
+<div class="goal"><b>想要：</b>開局顯示歡迎畫面，在 10 秒倒數內把場上的櫻桃全部吃光！吃完就升到下一關，櫻桃數量會隨關卡數變多。</div>
+
+<table>
+  <tr><th>中文變數 / 函式</th><th>原 JS 名稱</th><th>型態</th><th>用途說明</th></tr>
+  <tr><td><code>公主</code> / <code>食物</code></td><td>player2 / food</td><td>角色 (Sprite)</td><td>主角與場上的櫻桃</td></tr>
+  <tr><td><code>關卡</code> / <code>已吃數量</code></td><td>level / count</td><td>數字 (Number)</td><td>目前關卡數（從 1 開始）與本關已吃數</td></tr>
+  <tr><td><code>開始關卡</code></td><td>startLevel()</td><td>函式 (Function)</td><td>換背景色、歸零計數、生成櫻桃、喊出關卡、開始倒數</td></tr>
+</table>
+
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-loops">
+        <div class="blk-head">當啟動時</div>
+        <div class="blk-body">
+          <div class="blk c-game"><div class="blk-head">顯示歡迎畫面 主標 <span class="val str">"動作快！"</span> 副標 <span class="val str">"把櫻桃吃光！"</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">關卡</span> 設為 <span class="val num">1</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">公主</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">公主正面</span> 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-controller"><div class="blk-head">用方向鍵控制 <span class="val var">公主</span> vx <span class="val num">70</span> vy <span class="val num">70</span></div></div>
+          <div class="blk c-func"><div class="blk-head">呼叫函式 <span class="val drop">開始關卡</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">食物</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">已吃數量</span> 改變 <span class="val num">1</span></div></div>
+          <div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">1</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">另一個角色</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head"><span class="val var">另一個角色</span> 開始特效 <span class="val drop">笑臉</span> 持續 <span class="val num">200</span> ms</div></div>
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">已吃數量</span> &gt; <span class="val pill c-math"><span class="val num">10</span> + <span class="val var">關卡</span></span></span> 那麼</div>
+            <div class="blk-body">
+              <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">關卡</span> 改變 <span class="val num">1</span></div></div>
+              <div class="blk c-music"><div class="blk-head">播放音效 <span class="val drop">跳躍上升 (jumpUp)</span></div></div>
+              <div class="blk c-func"><div class="blk-head">呼叫函式 <span class="val drop">開始關卡</span></div></div>
+            </div>
+            <div class="blk-mid">否則</div>
+            <div class="blk-body">
+              <div class="blk c-music"><div class="blk-head">播放音效 <span class="val drop">叮咚 (baDing)</span></div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">開始關卡</span></div>
+        <div class="blk-body">
+          <div class="blk c-scene"><div class="blk-head">設定背景顏色為 <span class="val pill c-math">隨機取數 <span class="val num">3</span> 到 <span class="val num">7</span></span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">已吃數量</span> 設為 <span class="val num">0</span></div></div>
+          <div class="blk c-loops">
+            <div class="blk-head">對於 <span class="val var">索引</span> 從 <span class="val num">0</span> 到 <span class="val pill c-math"><span class="val num">10</span> + <span class="val var">關卡</span></span></div>
+            <div class="blk-body">
+              <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">食物</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">小櫻桃</span> 種類 <span class="val drop">食物</span></span></div></div>
+              <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">食物</span> 位置 x <span class="val pill c-math">隨機 <span class="val num">20</span>~<span class="val num">140</span></span> y <span class="val pill c-math">隨機 <span class="val num">20</span>~<span class="val num">100</span></span></div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+          <div class="blk c-sprites"><div class="blk-head"><span class="val var">公主</span> 說話 <span class="val pill c-loops">文字組合 <span class="val str">"第 "</span> <span class="val var">關卡</span> <span class="val str">" 關"</span></span> 持續 <span class="val num">1000</span> ms</div></div>
+          <div class="blk c-info"><div class="blk-head">開始倒數計時 <span class="val num">10</span> 秒</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why"><b>為什麼：</b>迴圈從 <code>0</code> 到 <code>10 + 關卡</code> 會生出 <code>12 + 關卡</code> 顆櫻桃，而過關條件是 <code>已吃數量 &gt; 10 + 關卡</code>，剛好全部吃光就進下一關！</div>
+<div class="try"><b>試試看：</b>把倒數計時改成 <code>12 - 關卡</code>（但最小不低於 4 秒），讓關卡越高時間越緊迫！</div>
+<div class="stuck"><b>卡住了？</b>如果吃完櫻桃沒反應，檢查 <code>已吃數量</code> 有沒有在 <code>開始關卡</code> 裡重設回 <code>0</code>。</div>
+
+<div class="js-section">
+<h3>完整 JavaScript 程式碼對照（對應上方全部積木）</h3>
+  <div class="compare-col js-col">
+    <div class="compare-head">完整 JavaScript（level-up.js）</div>
+    <pre class="js-pane">sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Food, <span class="kw">function</span> (sprite, otherSprite) {
+    count += <span class="num">1</span>
+    info.<span class="fn">changeScoreBy</span>(<span class="num">1</span>)
+    otherSprite.<span class="fn">destroy</span>()
+    otherSprite.<span class="fn">startEffect</span>(effects.smiles, <span class="num">200</span>)
+    <span class="kw">if</span> (count &gt; <span class="num">10</span> + level) {
+        level += <span class="num">1</span>
+        music.jumpUp.<span class="fn">play</span>()
+        <span class="fn">startLevel</span>()
+    } <span class="kw">else</span> {
+        music.baDing.<span class="fn">play</span>()
+    }
+})
+<span class="kw">function</span> <span class="fn">startLevel</span> () {
+    scene.<span class="fn">setBackgroundColor</span>(<span class="fn">randint</span>(<span class="num">3</span>, <span class="num">7</span>))
+    count = <span class="num">0</span>
+    <span class="kw">for</span> (<span class="kw">let</span> index = <span class="num">0</span>; index &lt;= <span class="num">10</span> + level; index++) {
+        food = sprites.<span class="fn">create</span>(sprites.food.smallCherries, SpriteKind.Food)
+        food.<span class="fn">setPosition</span>(<span class="fn">randint</span>(<span class="num">20</span>, <span class="num">140</span>), <span class="fn">randint</span>(<span class="num">20</span>, <span class="num">100</span>))
+    }
+    player2.<span class="fn">say</span>(<span class="str">"Level "</span> + level, <span class="num">1000</span>)
+    info.<span class="fn">startCountdown</span>(<span class="num">10</span>)
+}
+<span class="kw">let</span> food: Sprite = <span class="kw">null</span>
+<span class="kw">let</span> count = <span class="num">0</span>
+<span class="kw">let</span> player2: Sprite = <span class="kw">null</span>
+<span class="kw">let</span> level = <span class="num">0</span>
+game.<span class="fn">splash</span>(<span class="str">"Hurry!"</span>, <span class="str">"Eat the cherries!"</span>)
+level = <span class="num">1</span>
+player2 = sprites.<span class="fn">create</span>(sprites.castle.princessFront0, SpriteKind.Player)
+controller.<span class="fn">moveSprite</span>(player2, <span class="num">70</span>, <span class="num">70</span>)
+<span class="fn">startLevel</span>()</pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 3 ==================== -->
+<h2 id="u3">單元三：貪吃公主 <span class="tag lv1">入門</span> <small>（eater-princess.js）</small></h2>
+<div class="goal"><b>想要：</b>公主有 60 秒與 3 條命！每 2 秒場上會隨機出現草莓(+1分)、櫻桃(+1分)，還有 20% 機率出現高分塔可(+10分)，否則就會出現毒藥（扣 1 命但加 15 分）！</div>
+
+<table>
+  <tr><th>中文變數 / 函式 / 種類</th><th>原 JS 名稱</th><th>型態</th><th>用途說明</th></tr>
+  <tr><td><code>塔可</code></td><td>SpriteKind.Taco</td><td>自訂角色種類</td><td>與一般「食物」區分開的高分道具</td></tr>
+  <tr><td><code>隨機生成道具</code></td><td>randomAssets()</td><td>函式</td><td>生成草莓、櫻桃，並依 20% 機率生塔可或毒藥</td></tr>
+  <tr><td><code>公主</code> / <code>草莓</code> / <code>櫻桃</code> / <code>塔可</code> / <code>毒藥</code></td><td>princess / strawberry / cherry / taco / deathpill</td><td>角色</td><td>主角與四種場上物件</td></tr>
+</table>
+
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-loops">
+        <div class="blk-head">當啟動時</div>
+        <div class="blk-body">
+          <div class="blk c-info"><div class="blk-head">設定生命值為 <span class="val num">3</span></div></div>
+          <div class="blk c-info"><div class="blk-head">開始倒數計時 <span class="val num">60</span> 秒</div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">公主</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">公主</span> 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">公主</span> <span class="val drop">停留在畫面內</span> 為 <span class="val drop">開啟</span></div></div>
+          <div class="blk c-controller"><div class="blk-head">用方向鍵控制 <span class="val var">公主</span></div></div>
+          <div class="blk c-scene"><div class="blk-head">設定背景顏色為 <span class="val num">11</span>（淺藍紫）</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+      <div class="blk hat c-game">
+        <div class="blk-head">每隔 <span class="val num">2000</span> 毫秒更新一次</div>
+        <div class="blk-body">
+          <div class="blk c-func"><div class="blk-head">呼叫函式 <span class="val drop">隨機生成道具</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">隨機生成道具</span></div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">草莓</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">草莓</span> 種類 <span class="val drop">食物</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">草莓</span> x = <span class="val pill c-math">隨機 0~畫面寬度</span>，y = <span class="val pill c-math">隨機 0~畫面高度</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">櫻桃</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">櫻桃</span> 種類 <span class="val drop">食物</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">櫻桃</span> x = <span class="val pill c-math">隨機 0~畫面寬度</span>，y = <span class="val pill c-math">隨機 0~畫面高度</span></div></div>
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-math"><span class="val num">20</span> % 機率</span> 那麼</div>
+            <div class="blk-body">
+              <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">塔可</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">塔可</span> 種類 <span class="val drop">塔可</span></span></div></div>
+              <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">塔可</span> x = <span class="val pill c-math">隨機 0~畫面寬度</span>，y = <span class="val pill c-math">隨機 0~畫面高度</span></div></div>
+            </div>
+            <div class="blk-mid">否則</div>
+            <div class="blk-body">
+              <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">毒藥</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">毒藥</span> 種類 <span class="val drop">敵人</span></span></div></div>
+              <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">毒藥</span> x = <span class="val pill c-math">隨機 0~畫面寬度</span>，y = <span class="val pill c-math">隨機 0~畫面高度</span></div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">食物</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">1</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">另一個角色</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">塔可</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">10</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">另一個角色</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">敵人</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-info"><div class="blk-head">生命值改變 <span class="val num">-1</span></div></div>
+          <div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">15</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">另一個角色</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why"><b>為什麼：</b>用「自訂種類 <code>塔可</code>」把 10 分美食跟 1 分草莓/櫻桃分開，才能分別設定不同的加分規則。</div>
+<div class="try"><b>試試看：</b>在 <code>隨機生成道具</code> 加一個「限時 5 秒後自動銷毀」或讓毒藥自己慢慢移動，增加刺激感！</div>
+<div class="stuck"><b>卡住了？</b>如果毒藥扣命卻沒加分，確認你是不是把毒藥種類選成「敵人」而不是「食物」。</div>
+
+<div class="js-section">
+<h3>完整 JavaScript 程式碼對照（對應上方全部積木）</h3>
+  <div class="compare-col js-col">
+    <div class="compare-head">完整 JavaScript（eater-princess.js）</div>
+    <pre class="js-pane"><span class="kw">namespace</span> SpriteKind {
+    <span class="kw">export const</span> Taco = SpriteKind.<span class="fn">create</span>()
+}
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Taco, <span class="kw">function</span> (sprite, otherSprite) {
+    info.<span class="fn">changeScoreBy</span>(<span class="num">10</span>)
+    otherSprite.<span class="fn">destroy</span>()
+})
+<span class="kw">function</span> <span class="fn">randomAssets</span> () {
+    strawberry = sprites.<span class="fn">create</span>(img<span class="str">`...草莓`</span>, SpriteKind.Food)
+    strawberry.x = <span class="fn">randint</span>(<span class="num">0</span>, scene.<span class="fn">screenWidth</span>())
+    strawberry.y = <span class="fn">randint</span>(<span class="num">0</span>, scene.<span class="fn">screenHeight</span>())
+    cherry = sprites.<span class="fn">create</span>(img<span class="str">`...櫻桃`</span>, SpriteKind.Food)
+    cherry.x = <span class="fn">randint</span>(<span class="num">0</span>, scene.<span class="fn">screenWidth</span>())
+    cherry.y = <span class="fn">randint</span>(<span class="num">0</span>, scene.<span class="fn">screenHeight</span>())
+    <span class="kw">if</span> (Math.<span class="fn">percentChance</span>(<span class="num">20</span>)) {
+        taco = sprites.<span class="fn">create</span>(img<span class="str">`...塔可`</span>, SpriteKind.Taco)
+        taco.x = <span class="fn">randint</span>(<span class="num">0</span>, scene.<span class="fn">screenWidth</span>())
+        taco.y = <span class="fn">randint</span>(<span class="num">0</span>, scene.<span class="fn">screenHeight</span>())
+    } <span class="kw">else</span> {
+        deathpill = sprites.<span class="fn">create</span>(img<span class="str">`...毒藥`</span>, SpriteKind.Enemy)
+        deathpill.x = <span class="fn">randint</span>(<span class="num">0</span>, scene.<span class="fn">screenWidth</span>())
+        deathpill.y = <span class="fn">randint</span>(<span class="num">0</span>, scene.<span class="fn">screenHeight</span>())
+    }
+}
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Food, <span class="kw">function</span> (sprite, otherSprite) {
+    info.<span class="fn">changeScoreBy</span>(<span class="num">1</span>)
+    otherSprite.<span class="fn">destroy</span>()
+})
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Enemy, <span class="kw">function</span> (sprite, otherSprite) {
+    info.<span class="fn">changeLifeBy</span>(<span class="num">-1</span>)
+    info.<span class="fn">changeScoreBy</span>(<span class="num">15</span>)
+    otherSprite.<span class="fn">destroy</span>()
+})
+<span class="kw">let</span> deathpill: Sprite = <span class="kw">null</span>
+<span class="kw">let</span> taco: Sprite = <span class="kw">null</span>
+<span class="kw">let</span> cherry: Sprite = <span class="kw">null</span>
+<span class="kw">let</span> strawberry: Sprite = <span class="kw">null</span>
+info.<span class="fn">setLife</span>(<span class="num">3</span>)
+info.<span class="fn">startCountdown</span>(<span class="num">60</span>)
+<span class="kw">let</span> princess = sprites.<span class="fn">create</span>(img<span class="str">`...公主`</span>, SpriteKind.Player)
+princess.<span class="fn">setStayInScreen</span>(<span class="kw">true</span>)
+controller.<span class="fn">moveSprite</span>(princess)
+scene.<span class="fn">setBackgroundColor</span>(<span class="num">11</span>)
+game.<span class="fn">onUpdateInterval</span>(<span class="num">2000</span>, <span class="kw">function</span> () {
+    <span class="fn">randomAssets</span>()
+})</pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 4 ==================== -->
+<h2 id="u4">單元四：太空毀滅者 <span class="tag lv2">進階</span> <small>（space-destroyer.js）</small></h2>
+<div class="goal"><b>想要：</b>在星空背景中駕駛紅色飛船，按 A 鍵往上發射綠色雷射，擊碎從上方隨機掉落的 6 種隕石！</div>
+
+<table>
+  <tr><th>中文變數</th><th>原 JS 名稱</th><th>型態</th><th>用途說明</th></tr>
+  <tr><td><code>飛船</code> / <code>雷射</code></td><td>ship / projectile</td><td>角色</td><td>玩家飛船與向上發射的雷射</td></tr>
+  <tr><td><code>隕石陣列</code></td><td>asteroids</td><td>圖片陣列</td><td>存放 6 種大小不一的內建太空隕石圖片</td></tr>
+</table>
+
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-loops">
+        <div class="blk-head">當啟動時</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">隕石陣列</span> 設為 <span class="val pill c-arrays">建立清單 [小隕石1, 小隕石0, 隕石0, 隕石1, 隕石4, 隕石3]</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">飛船</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">紅色飛船</span> 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">飛船</span> <span class="val drop">停留在畫面內</span> 為 <span class="val drop">開啟</span>，設定 <span class="val drop">底部</span> 為 <span class="val num">120</span></div></div>
+          <div class="blk c-controller"><div class="blk-head">用方向鍵控制 <span class="val var">飛船</span> vx <span class="val num">100</span> vy <span class="val num">100</span></div></div>
+          <div class="blk c-info"><div class="blk-head">設定生命值為 <span class="val num">3</span></div></div>
+          <div class="blk c-scene"><div class="blk-head">開啟全螢幕特效 <span class="val drop">星空</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-controller">
+        <div class="blk-head">當 <span class="val drop">A</span> 按鈕 <span class="val drop">按下</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">雷射</span> 設為 <span class="val pill c-sprites">從 <span class="val var">飛船</span> 發射投射物 <span class="val img-chip">綠色雷射</span> vx <span class="val num">0</span> vy <span class="val num">-140</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head"><span class="val var">雷射</span> 開始特效 <span class="val drop">酷炫放射</span> 持續 <span class="val num">100</span> ms</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-game">
+        <div class="blk-head">每隔 <span class="val num">500</span> 毫秒更新一次</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">雷射</span> 設為 <span class="val pill c-sprites">從側邊發射 <span class="val pill c-arrays">隕石陣列[隨機 0 到 長度-1]</span> vx <span class="val num">0</span> vy <span class="val num">75</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">雷射</span> 種類為 <span class="val drop">敵人</span>，設定 x 為 <span class="val pill c-math">隨機 <span class="val num">10</span> 到 <span class="val num">150</span></span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">投射物</span> 碰到 <span class="val drop">敵人</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">角色</span>；銷毀 <span class="val var">另一個角色</span> 特效 <span class="val drop">崩解</span></div></div>
+          <div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">1</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">敵人</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-scene"><div class="blk-head">鏡頭震動 <span class="val num">4</span> 持續 <span class="val num">500</span> ms</div></div>
+          <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">另一個角色</span> 特效 <span class="val drop">崩解</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head"><span class="val var">角色</span> 開始特效 <span class="val drop">火焰</span> 持續 <span class="val num">200</span> ms</div></div>
+          <div class="blk c-info"><div class="blk-head">生命值改變 <span class="val num">-1</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why"><b>為什麼：</b>用 <code>隕石陣列</code> 搭配 <code>隨機 0 到 長度-1</code>，只用一組積木就能隨機生出 6 種不同造型的隕石。</div>
+<div class="try"><b>試試看：</b>按 B 鍵發射「雙發雷射」（同時生兩顆子彈，一顆 <code>x-4</code>、一顆 <code>x+4</code>），或每得 10 分讓隕石生成間隔縮短！</div>
+<div class="stuck"><b>卡住了？</b>如果子彈打不到隕石，檢查從側邊發射的隕石有沒有加上 <code>設定種類為 敵人</code>（預設是投射物）。</div>
+
+<div class="js-section">
+<h3>完整 JavaScript 程式碼對照（對應上方全部積木）</h3>
+  <div class="compare-col js-col">
+    <div class="compare-head">完整 JavaScript（space-destroyer.js）</div>
+    <pre class="js-pane">controller.A.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () {
+    projectile = sprites.<span class="fn">createProjectileFromSprite</span>(img<span class="str">`...雷射`</span>, ship, <span class="num">0</span>, <span class="num">-140</span>)
+    projectile.<span class="fn">startEffect</span>(effects.coolRadial, <span class="num">100</span>)
+})
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Projectile, SpriteKind.Enemy, <span class="kw">function</span> (sprite, otherSprite) {
+    sprite.<span class="fn">destroy</span>()
+    otherSprite.<span class="fn">destroy</span>(effects.disintegrate)
+    info.<span class="fn">changeScoreBy</span>(<span class="num">1</span>)
+})
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Enemy, <span class="kw">function</span> (sprite, otherSprite) {
+    scene.<span class="fn">cameraShake</span>(<span class="num">4</span>, <span class="num">500</span>)
+    otherSprite.<span class="fn">destroy</span>(effects.disintegrate)
+    sprite.<span class="fn">startEffect</span>(effects.fire, <span class="num">200</span>)
+    info.<span class="fn">changeLifeBy</span>(<span class="num">-1</span>)
+})
+<span class="kw">let</span> projectile: Sprite = <span class="kw">null</span>
+<span class="kw">let</span> ship: Sprite = <span class="kw">null</span>
+<span class="kw">let</span> asteroids = [
+    sprites.space.spaceSmallAsteroid1, sprites.space.spaceSmallAsteroid0,
+    sprites.space.spaceAsteroid0, sprites.space.spaceAsteroid1,
+    sprites.space.spaceAsteroid4, sprites.space.spaceAsteroid3
+]
+ship = sprites.<span class="fn">create</span>(sprites.space.spaceRedShip, SpriteKind.Player)
+ship.<span class="fn">setStayInScreen</span>(<span class="kw">true</span>)
+ship.bottom = <span class="num">120</span>
+controller.<span class="fn">moveSprite</span>(ship, <span class="num">100</span>, <span class="num">100</span>)
+info.<span class="fn">setLife</span>(<span class="num">3</span>)
+effects.starField.<span class="fn">startScreenEffect</span>()
+game.<span class="fn">onUpdateInterval</span>(<span class="num">500</span>, <span class="kw">function</span> () {
+    projectile = sprites.<span class="fn">createProjectileFromSide</span>(asteroids[<span class="fn">randint</span>(<span class="num">0</span>, asteroids.length - <span class="num">1</span>)], <span class="num">0</span>, <span class="num">75</span>)
+    projectile.<span class="fn">setKind</span>(SpriteKind.Enemy)
+    projectile.x = <span class="fn">randint</span>(<span class="num">10</span>, <span class="num">150</span>)
+})</pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 5 ==================== -->
+<h2 id="u5">單元五：接球大挑戰 <span class="tag lv2">進階</span> <small>（catch.js）</small></h2>
+<div class="goal"><b>想要：</b>控制底部的籃子只左右移動來接球！紅球接到加 1 分；分數高時會掉下藍球，接到藍球會往上彈並變成紅球；沒接到掉到地板磚塊上就會扣 1 條命！</div>
+
+<table>
+  <tr><th>中文變數 / 種類</th><th>原 JS 名稱</th><th>型態</th><th>用途說明</th></tr>
+  <tr><td><code>彈跳球</code> / <code>蛇</code></td><td>Projectile2 / snake</td><td>自訂角色種類</td><td>藍球（會反彈成紅球）與角落裝飾小蛇</td></tr>
+  <tr><td><code>籃子</code> / <code>掉落物</code> / <code>小蛇</code></td><td>basket / falling / mySprite4</td><td>角色</td><td>玩家籃子、掉落的球、裝飾小蛇</td></tr>
+  <tr><td><code>蛇方向</code> / <code>速度上限</code></td><td>s4Dir / limit</td><td>數字</td><td>控制小蛇左右擺動 (1 / -1) 與球初速度上限</td></tr>
+</table>
+
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-loops">
+        <div class="blk-head">當啟動時</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">速度上限</span> 設為 <span class="val num">0</span>，<span class="val var">蛇方向</span> 設為 <span class="val num">1</span></div></div>
+          <div class="blk c-info"><div class="blk-head">設定生命值為 <span class="val num">3</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">籃子</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">綠色籃子</span> 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">籃子</span> 位置 x <span class="val num">80</span> y <span class="val num">100</span></div></div>
+          <div class="blk c-controller"><div class="blk-head">用方向鍵控制 <span class="val var">籃子</span> vx <span class="val num">160</span> vy <span class="val num">0</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">小蛇</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">小蛇</span> 種類 <span class="val drop">蛇</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">小蛇</span> <span class="val drop">幽靈</span> 為 <span class="val drop">開啟</span>，位置 (-7, 100)</div></div>
+          <div class="blk c-scene"><div class="blk-head">設定地圖為 <span class="val drop">level（最底排為地板磚）</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-game">
+        <div class="blk-head">每隔 <span class="val num">2200</span> 毫秒更新一次（小蛇探頭）</div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">小蛇</span> vx = <span class="val pill c-math"><span class="val num">10</span> × <span class="val var">蛇方向</span></span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">蛇方向</span> 設為 <span class="val pill c-math"><span class="val var">蛇方向</span> × <span class="val num">-1</span></span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-game">
+        <div class="blk-head">每隔 <span class="val num">2000</span> 毫秒更新一次（生成球）</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic">分數 &lt; 10 或 隨機(1, 取較小(50, 分數)) &lt; 10</span> 那麼</div>
+            <div class="blk-body">
+              <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">掉落物</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">紅球</span> 種類 <span class="val drop">投射物</span></span></div></div>
+            </div>
+            <div class="blk-mid">否則</div>
+            <div class="blk-body">
+              <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">掉落物</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">藍球</span> 種類 <span class="val drop">彈跳球</span></span></div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">掉落物</span> 位置 x <span class="val pill c-math">隨機 20~140</span> y <span class="val num">20</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">速度上限</span> 設為 <span class="val pill c-math">取較小值 <span class="val num">10</span> 與 分數</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">掉落物</span> 速度 vx <span class="val pill c-math">隨機 -100~100</span> vy <span class="val pill c-math">隨機 (0 - 速度上限)~5</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">掉落物</span> ay = <span class="val num">20</span>，開啟 <span class="val drop">撞牆反彈</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">彈跳球</span> 碰到 <span class="val drop">玩家</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">掉落物</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">紅球</span> 種類 <span class="val drop">投射物</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">開啟 <span class="val var">掉落物</span> <span class="val drop">撞牆反彈</span>，位置 (sprite.x, sprite.y - 5)</div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">掉落物</span> vx = sprite.vx，vy = <span class="val pill c-math">0 - sprite.vy</span>，ay = sprite.ay</div></div>
+          <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">角色</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">投射物</span> 碰到 <span class="val drop">玩家</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-info"><div class="blk-head">分數設為 <span class="val pill c-math">分數 + 1</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">角色</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+      <div class="blk hat c-scene">
+        <div class="blk-head">當 <span class="val drop">投射物</span> 撞到牆壁位置 / 當 <span class="val drop">彈跳球</span> 撞到牆壁位置</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-scene">該位置磚塊 = <span class="val img-chip">地板磚(tile3)</span></span> 那麼</div>
+            <div class="blk-body">
+              <div class="blk c-info"><div class="blk-head">生命值改變 <span class="val num">-1</span></div></div>
+              <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">角色</span></div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why"><b>為什麼：</b>
+  <ul>
+    <li><b>藍球出現機率怎麼算？</b><code>分數 &lt; 10 或 隨機(1, 取較小(50, 分數)) &lt; 10</code> 的意思是：前 10 分只掉紅球熱身；10 分之後分數越高，抽到 <code>&lt; 10</code> 的機率越低，<b>藍球（彈跳球）就會越來越常出現</b>！</li>
+    <li><b>接到藍球為什麼要 <code>y - 5</code> 和 <code>0 - vy</code>？</b><code>y - 5</code> 是把生出的紅球放在籃子上方一點點（避免一出生又立刻撞到籃子），<code>0 - vy</code> 則是把往下掉的速度反轉成<b>往上彈飛</b>！</li>
+  </ul>
+</div>
+<div class="try"><b>試試看：</b>把籃子的 <code>vx</code> 調快到 <code>200</code>，並加上「接到藍球時播放 <code>jumpUp</code> 音效」！</div>
+<div class="stuck"><b>卡住了？</b>如果球掉到地上沒扣命，請進地圖編輯器確認最底下那一排 <code>tile3</code> 磚塊有沒有點亮「<b>牆壁</b>」屬性！</div>
+
+<div class="js-section">
+<h3>完整 JavaScript 程式碼對照（對應上方全部積木）</h3>
+  <div class="compare-col js-col">
+    <div class="compare-head">完整 JavaScript（catch.js）</div>
+    <pre class="js-pane"><span class="kw">namespace</span> SpriteKind {
+    <span class="kw">export const</span> Projectile2 = SpriteKind.<span class="fn">create</span>()
+    <span class="kw">export const</span> snake = SpriteKind.<span class="fn">create</span>()
+}
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Projectile2, SpriteKind.Player, <span class="kw">function</span> (sprite, otherSprite) {
+    falling = sprites.<span class="fn">create</span>(img<span class="str">`...紅球`</span>, SpriteKind.Projectile)
+    falling.<span class="fn">setBounceOnWall</span>(<span class="kw">true</span>)
+    falling.<span class="fn">setPosition</span>(sprite.x, sprite.y - <span class="num">5</span>)
+    falling.<span class="fn">setVelocity</span>(sprite.vx, <span class="num">0</span> - sprite.vy)
+    falling.ay = sprite.ay
+    sprite.<span class="fn">destroy</span>()
+})
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Projectile, SpriteKind.Player, <span class="kw">function</span> (sprite, otherSprite) {
+    info.<span class="fn">setScore</span>(info.<span class="fn">score</span>() + <span class="num">1</span>)
+    sprite.<span class="fn">destroy</span>()
+})
+scene.<span class="fn">onHitWall</span>(SpriteKind.Projectile2, <span class="kw">function</span> (sprite, location) {
+    <span class="kw">if</span> (tiles.<span class="fn">tileAtLocationEquals</span>(location, assets.tile<span class="str">`tile3`</span>)) {
+        info.<span class="fn">changeLifeBy</span>(<span class="num">-1</span>)
+        sprite.<span class="fn">destroy</span>()
+    }
+})
+scene.<span class="fn">onHitWall</span>(SpriteKind.Projectile, <span class="kw">function</span> (sprite, location) {
+    <span class="kw">if</span> (tiles.<span class="fn">tileAtLocationEquals</span>(location, assets.tile<span class="str">`tile3`</span>)) {
+        info.<span class="fn">changeLifeBy</span>(<span class="num">-1</span>)
+        sprite.<span class="fn">destroy</span>()
+    }
+})
+<span class="kw">let</span> limit = <span class="num">0</span>, falling: Sprite = <span class="kw">null</span>, s4Dir = <span class="num">1</span>
+info.<span class="fn">setLife</span>(<span class="num">3</span>)
+<span class="kw">let</span> basket = sprites.<span class="fn">create</span>(img<span class="str">`...籃子`</span>, SpriteKind.Player)
+basket.<span class="fn">setPosition</span>(<span class="num">80</span>, <span class="num">100</span>)
+controller.<span class="fn">moveSprite</span>(basket, <span class="num">160</span>, <span class="num">0</span>)
+<span class="kw">let</span> mySprite4 = sprites.<span class="fn">create</span>(img<span class="str">`...小蛇`</span>, SpriteKind.snake)
+mySprite4.<span class="fn">setFlag</span>(SpriteFlag.Ghost, <span class="kw">true</span>)
+mySprite4.<span class="fn">setPosition</span>(<span class="num">-7</span>, <span class="num">100</span>)
+tiles.<span class="fn">setTilemap</span>(tilemap<span class="str">`level`</span>)
+game.<span class="fn">onUpdateInterval</span>(<span class="num">2200</span>, <span class="kw">function</span> () {
+    mySprite4.vx = <span class="num">10</span> * s4Dir
+    s4Dir = s4Dir * <span class="num">-1</span>
+})
+game.<span class="fn">onUpdateInterval</span>(<span class="num">2000</span>, <span class="kw">function</span> () {
+    <span class="kw">if</span> (info.<span class="fn">score</span>() &lt; <span class="num">10</span> || <span class="fn">randint</span>(<span class="num">1</span>, Math.<span class="fn">min</span>(<span class="num">50</span>, info.<span class="fn">score</span>())) &lt; <span class="num">10</span>) {
+        falling = sprites.<span class="fn">create</span>(img<span class="str">`...紅球`</span>, SpriteKind.Projectile)
+    } <span class="kw">else</span> {
+        falling = sprites.<span class="fn">create</span>(img<span class="str">`...藍球`</span>, SpriteKind.Projectile2)
+    }
+    falling.<span class="fn">setPosition</span>(<span class="fn">randint</span>(<span class="num">20</span>, <span class="num">140</span>), <span class="num">20</span>)
+    limit = Math.<span class="fn">min</span>(<span class="num">10</span>, info.<span class="fn">score</span>())
+    falling.<span class="fn">setVelocity</span>(<span class="fn">randint</span>(<span class="num">-100</span>, <span class="num">100</span>), <span class="fn">randint</span>(<span class="num">0</span> - limit, <span class="num">5</span>))
+    falling.ay = <span class="num">20</span>
+    falling.<span class="fn">setBounceOnWall</span>(<span class="kw">true</span>)
+})</pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 6 ==================== -->
+<h2 id="u6">單元六：記憶力大考驗 <span class="tag lv2">進階</span> <small>（memory.js）</small></h2>
+<div class="goal"><b>想要：</b>電腦依序在畫面上排出一串圖案並播放對應音高，接著清空題目換玩家操作！玩家用方向鍵移動白色框框選取底下 6 個圖案按 A 作答，全對就多加一題進入下一關！</div>
+
+<table>
+  <tr><th>中文變數 / 函式</th><th>原 JS 名稱</th><th>型態</th><th>用途說明</th></tr>
+  <tr><td><code>符號</code> / <code>介面</code></td><td>glyph / UI</td><td>自訂角色種類</td><td>題目顯示的圖示、底下的選單按鈕與游標框</td></tr>
+  <tr><td><code>圖片清單</code> / <code>音效清單</code></td><td>imageList / SoundList</td><td>陣列</td><td>6 張圖（鴨、貓、蘋果、怪獸1、怪獸2、公主）與 6 個音高 (165~262Hz)</td></tr>
+  <tr><td><code>密碼序列</code> / <code>精靈清單</code></td><td>CodeSequence / spriteList</td><td>陣列</td><td>題目編號順序 (0~5) 與畫面上顯示的符號精靈</td></tr>
+  <tr><td><code>游標X</code> / <code>游標Y</code> / <code>游標位置</code></td><td>curX / curY / CursorAt</td><td>數字</td><td>游標格子座標 (X:0~2, Y:0~1) 與一維編號 (0~5)</td></tr>
+  <tr><td><code>目前索引</code> / <code>輪到玩家</code></td><td>CurrentIndex / PlayerTurn</td><td>數字 / 布林</td><td>目前播到或答到第幾個、是否允許玩家按 A 鍵</td></tr>
+</table>
+
+<h3>步驟 1：初始化函式群（圖片、音效、介面選單、題目序列）</h3>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">初始化圖片</span></div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">圖片清單</span> 設為 <span class="val pill c-arrays">[鴨子, 貓咪, 蘋果, 怪獸1, 怪獸2, 公主]</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">初始化音效</span></div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">音效清單</span> 設為 <span class="val pill c-arrays">[165, 175, 196, 220, 247, 262]</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">新增到序列</span> &amp; <span class="val drop">初始化序列</span></div>
+        <div class="blk-body">
+          <div class="blk c-arrays"><div class="blk-head"><span class="val var">密碼序列</span> 尾端加入 <span class="val pill c-math">隨機取數 <span class="val num">0</span> 到 <span class="val num">5</span></span></div></div>
+          <div class="blk c-loops"><div class="blk-head">重複 <span class="val num">3</span> 次（索引 0 到 2）呼叫 <span class="val drop">新增到序列</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">初始化介面</span></div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">建立 <span class="val var">圖片清單[0..2]</span> 種類 <span class="val drop">介面</span>，放於 (60,90), (80,90), (100,90)</div></div>
+          <div class="blk c-sprites"><div class="blk-head">建立 <span class="val var">圖片清單[3..5]</span> 種類 <span class="val drop">介面</span>，放於 (60,108), (80,108), (100,108)</div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">游標精靈</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">白色方框</span> 種類 <span class="val drop">介面</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">游標精靈</span> 位置 (60, 90)；<span class="val var">游標X</span>=0，<span class="val var">游標Y</span>=0</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當建立 <span class="val drop">介面</span> 種類的角色時</div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">角色</span> <span class="val drop">幽靈 (Ghost)</span> 為 <span class="val drop">開啟</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>步驟 2：顯示符號排成兩列、播放序列與下一關</h3>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">新增到精靈清單</span></div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">x</span> = <span class="val pill c-math">(<span class="val var">目前索引</span> ÷ <span class="val num">9</span> 的餘數) × <span class="val num">17</span></span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">y</span> = <span class="val pill c-math">無條件捨去(<span class="val var">目前索引</span> ÷ <span class="val num">9</span>) × <span class="val num">17</span></span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">符號角色</span> 設為 <span class="val pill c-sprites">建立 <span class="val pill c-arrays">圖片清單[密碼序列[目前索引]]</span> 種類 <span class="val drop">符號</span></span></div></div>
+          <div class="blk c-arrays"><div class="blk-head">設定 <span class="val var">精靈清單</span> 第 <span class="val var">目前索引</span> 項為 <span class="val var">符號角色</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">符號角色</span> 左邊 = x + 5，頂部 = y + 20</div></div>
+          <div class="blk c-music"><div class="blk-head">播放音調 <span class="val pill c-arrays">音效清單[密碼序列[目前索引]]</span> 持續 <span class="val drop">半拍</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">播放序列</span></div>
+        <div class="blk-body">
+          <div class="blk c-loops">
+            <div class="blk-head">對於 <span class="val var">索引</span> 從 0 到 <span class="val pill c-arrays">密碼序列長度 - 1</span></div>
+            <div class="blk-body">
+              <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">目前索引</span> = <span class="val var">索引</span></div></div>
+              <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">新增到精靈清單</span></div></div>
+              <div class="blk c-loops"><div class="blk-head">暫停 <span class="val num">200</span> ms</div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+          <div class="blk c-loops"><div class="blk-head">暫停 <span class="val num">600</span> ms</div></div>
+          <div class="blk c-loops">
+            <div class="blk-head">對於每個 <span class="val var">元素</span> 在 <span class="val var">精靈清單</span> 中</div>
+            <div class="blk-body"><div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">元素</span></div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+          <div class="blk c-vars"><div class="blk-head"><span class="val var">目前索引</span> = 0，<span class="val var">輪到玩家</span> = <span class="val drop">真</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">下一關</span></div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">輪到玩家</span> = <span class="val drop">假</span></div></div>
+          <div class="blk c-loops"><div class="blk-head">暫停 <span class="val num">500</span> ms，銷毀 <span class="val var">精靈清單</span> 所有角色</div></div>
+          <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">新增到序列</span> → 呼叫 <span class="val drop">播放序列</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>步驟 3：四方向鍵控制游標、A 鍵核對答案與開局流程</h3>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-controller">
+        <div class="blk-head">上/下/左/右按鈕按下時</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">上：<span class="val var">游標Y</span> = <span class="val pill c-math">取較大(0, 游標Y - 1)</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">下：<span class="val var">游標Y</span> = <span class="val pill c-math">取較小(1, 游標Y + 1)</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">左：<span class="val var">游標X</span> = <span class="val pill c-math">取較大(0, 游標X - 1)</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">右：<span class="val var">游標X</span> = <span class="val pill c-math">取較小(2, 游標X + 1)</span></div></div>
+          <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">更新游標位置</span>（x=60+20×游標X, y=90+18×游標Y）</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-loops">
+        <div class="blk-head">當啟動時</div>
+        <div class="blk-body">
+          <div class="blk c-game"><div class="blk-head">顯示長文字 <span class="val str">"記住順序並重播一次"</span> 在 <span class="val drop">底部</span></div></div>
+          <div class="blk c-vars"><div class="blk-head"><span class="val var">精靈清單</span> 設為 <span class="val pill c-sprites">所有 <span class="val drop">符號</span></span></div></div>
+          <div class="blk c-info"><div class="blk-head">設定分數 <span class="val num">0</span>，生命值 <span class="val num">3</span></div></div>
+          <div class="blk c-func"><div class="blk-head">依序呼叫：<span class="val drop">初始化圖片</span> → <span class="val drop">初始化音效</span> → <span class="val drop">初始化介面</span> → <span class="val drop">初始化序列</span> → <span class="val drop">播放序列</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-controller">
+        <div class="blk-head">當 <span class="val drop">A</span> 按鈕 <span class="val drop">按下</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">輪到玩家</span> = <span class="val drop">真</span></span> 那麼</div>
+            <div class="blk-body">
+              <div class="blk c-vars"><div class="blk-head"><span class="val var">游標位置</span> = <span class="val pill c-math"><span class="val var">游標X</span> + <span class="val var">游標Y</span> × <span class="val num">3</span></span></div></div>
+              <div class="blk c-logic">
+                <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">游標位置</span> = <span class="val pill c-arrays">密碼序列[目前索引]</span></span> 那麼</div>
+                <div class="blk-body">
+                  <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">新增到精靈清單</span></div></div>
+                  <div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">1</span></div></div>
+                  <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">目前索引</span> 改變 <span class="val num">1</span></div></div>
+                  <div class="blk c-logic">
+                    <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">目前索引</span> = <span class="val pill c-arrays">密碼序列長度</span></span> 那麼</div>
+                    <div class="blk-body"><div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">下一關</span></div></div></div>
+                    <div class="blk-foot"></div>
+                  </div>
+                </div>
+                <div class="blk-mid">否則</div>
+                <div class="blk-body">
+                  <div class="blk c-info"><div class="blk-head">生命值改變 <span class="val num">-1</span></div></div>
+                  <div class="blk c-music"><div class="blk-head">播放音效 <span class="val drop">失敗 (powerDown)</span></div></div>
+                </div>
+                <div class="blk-foot"></div>
+              </div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why"><b>為什麼：</b>
+  <ul>
+    <li>用 <code>游標X + 游標Y × 3</code> 可以把 2 列 × 3 欄的二維格子（(0,0)~(2,1)），完美對應到 <code>0~5</code> 的一維陣列索引。</li>
+    <li><code>目前索引 ÷ 9 的餘數</code> 與 <code>無條件捨去(÷ 9)</code> 是「自動換行排版」技巧：一排最多放 9 個圖案，第 10 個就會自動排到第二列！</li>
+  </ul>
+</div>
+
+<div class="js-section">
+<h3>完整 JavaScript 程式碼對照（對應上方全部積木）</h3>
+  <div class="compare-col js-col">
+    <div class="compare-head">完整 JavaScript（memory.js）</div>
+    <pre class="js-pane"><span class="kw">namespace</span> SpriteKind {
+    <span class="kw">export const</span> glyph = SpriteKind.<span class="fn">create</span>()
+    <span class="kw">export const</span> UI = SpriteKind.<span class="fn">create</span>()
+}
+<span class="kw">function</span> <span class="fn">InitUI</span> () {
+    <span class="cm">// 建立 6 個選單圖示與 CursorSprite</span>
+    curX = <span class="num">0</span>; curY = <span class="num">0</span>
+}
+<span class="kw">function</span> <span class="fn">PlaySequence</span> () {
+    <span class="kw">for</span> (<span class="kw">let</span> index2 = <span class="num">0</span>; index2 &lt;= CodeSequence.length - <span class="num">1</span>; index2++) {
+        CurrentIndex = index2
+        <span class="fn">AddToSpriteList</span>()
+        <span class="fn">pause</span>(<span class="num">200</span>)
+    }
+    <span class="fn">pause</span>(<span class="num">600</span>)
+    <span class="kw">for</span> (<span class="kw">let</span> value2 <span class="kw">of</span> spriteList) { value2.<span class="fn">destroy</span>() }
+    CurrentIndex = <span class="num">0</span>
+    PlayerTurn = <span class="kw">true</span>
+}
+controller.up.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () {
+    curY = Math.<span class="fn">max</span>(<span class="num">0</span>, curY - <span class="num">1</span>); <span class="fn">UpdateCurPos</span>()
+})
+controller.down.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () {
+    curY = Math.<span class="fn">min</span>(<span class="num">1</span>, curY + <span class="num">1</span>); <span class="fn">UpdateCurPos</span>()
+})
+controller.left.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () {
+    curX = Math.<span class="fn">max</span>(<span class="num">0</span>, curX - <span class="num">1</span>); <span class="fn">UpdateCurPos</span>()
+})
+controller.right.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () {
+    curX = Math.<span class="fn">min</span>(<span class="num">2</span>, curX + <span class="num">1</span>); <span class="fn">UpdateCurPos</span>()
+})
+<span class="kw">function</span> <span class="fn">UpdateCurPos</span> () {
+    CursorSprite.x = <span class="num">60</span> + <span class="num">20</span> * curX
+    CursorSprite.y = <span class="num">90</span> + <span class="num">18</span> * curY
+}
+controller.A.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () {
+    <span class="kw">if</span> (PlayerTurn == <span class="kw">true</span>) {
+        CursorAt = curX + curY * <span class="num">3</span>
+        <span class="kw">if</span> (CursorAt == CodeSequence[CurrentIndex]) {
+            <span class="fn">AddToSpriteList</span>()
+            info.<span class="fn">changeScoreBy</span>(<span class="num">1</span>)
+            CurrentIndex += <span class="num">1</span>
+            <span class="kw">if</span> (CurrentIndex == CodeSequence.length) { <span class="fn">NextLevel</span>() }
+        } <span class="kw">else</span> {
+            info.<span class="fn">changeLifeBy</span>(<span class="num">-1</span>)
+            music.powerDown.<span class="fn">play</span>()
+        }
+    }
+})
+<span class="kw">function</span> <span class="fn">NextLevel</span> () {
+    PlayerTurn = <span class="kw">false</span>
+    <span class="fn">pause</span>(<span class="num">500</span>)
+    <span class="kw">for</span> (<span class="kw">let</span> value3 <span class="kw">of</span> spriteList) { value3.<span class="fn">destroy</span>() }
+    <span class="fn">AddToSequence</span>()
+    <span class="fn">PlaySequence</span>()
+}
+<span class="kw">function</span> <span class="fn">AddToSpriteList</span> () {
+    x = CurrentIndex % <span class="num">9</span> * <span class="num">17</span>
+    y = Math.<span class="fn">floor</span>(CurrentIndex / <span class="num">9</span>) * <span class="num">17</span>
+    mySprite = sprites.<span class="fn">create</span>(imageList[CodeSequence[CurrentIndex]], SpriteKind.glyph)
+    spriteList[CurrentIndex] = mySprite
+    mySprite.left = x + <span class="num">5</span>; mySprite.top = y + <span class="num">20</span>
+    music.<span class="fn">playTone</span>(SoundList[CodeSequence[CurrentIndex]], music.<span class="fn">beat</span>(BeatFraction.Half))
+}
+sprites.<span class="fn">onCreated</span>(SpriteKind.UI, <span class="kw">function</span> (sprite) {
+    sprite.<span class="fn">setFlag</span>(SpriteFlag.Ghost, <span class="kw">true</span>)
+})
+<span class="cm">// 開局：InitImages() → InitSounds2() → InitUI() → InitSequence() → PlaySequence()</span></pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 7 ==================== -->
+<h2 id="u7">單元七：笨鳥先飛鴨 <span class="tag lv3">動作物理</span> <small>（falling duck.js）</small></h2>
+<div class="goal"><b>想要：</b>做一隻經典的 Flappy Duck！鴨子會受重力一直往下掉，按任意鍵就往上飛一截；每 1.5 秒從右邊飄來一對「上樹幹＋下樹幹」，成功穿過中間縫隙就加 1 分，撞到樹幹或掉出螢幕就結束！</div>
+
+<div class="why"><b>先看懂原理（30 秒搞懂這個遊戲怎麼運作）：</b>
+<pre style="margin:6px 0 0; font-size:13px; line-height:1.45; color:#1c2733;">
+  螢幕頂部 y = 0  ─────────────────────────────
+                     [ 上方樹幹 ]  ← 種類：投射物（撞到就結束）
+                         ┆
+                     [ 隱形計分線 ] ← 種類：缺口（寬2×高120，穿過加1分）
+                         ┆
+                     [ 下方樹幹 ]  ← 種類：投射物（撞到就結束）
+  螢幕底部 y = 120 ────────────────────────────
+</pre>
+每次生成障礙物時，我們同時派出 <b>3 個角色</b> 一起用 <code>vx = -45</code> 往左飛：上面一根樹幹、下面一根樹幹，還有一條夾在中間、玩家看不見的「隱形計分線」！</div>
+
+<table>
+  <tr><th>中文變數 / 種類</th><th>原 JS 名稱</th><th>型態</th><th>用途說明</th></tr>
+  <tr><td><code>缺口</code></td><td>SpriteKind.Gap</td><td>自訂角色種類</td><td>隱形計分線的種類，用來偵測鴨子是否穿過縫隙</td></tr>
+  <tr><td><code>鴨子</code> / <code>缺口精靈</code></td><td>mySprite / gapSprite</td><td>角色</td><td>玩家控制的鴨子，與寬 2 像素的隱形計分線</td></tr>
+  <tr><td><code>缺口編號</code></td><td>gap (0~3)</td><td>數字</td><td>隨機抽 0~3 四種縫隙高度（0 最高、3 最低）</td></tr>
+  <tr><td><code>上方圖片</code> / <code>下方圖片</code> / <code>缺口圖片</code></td><td>topImage / bottomImage / gapImage</td><td>圖片</td><td>畫好的樹幹圖片，與 <code>2 × 120</code> 的隱形計分線圖片</td></tr>
+</table>
+
+<h3>步驟 1：讓鴨子受重力下墜，按任意鍵往上飛</h3>
+<p>開局先設定天空背景、暴風雪特效與鴨子重力 <code>ay = 300</code>；再設定「按任意鍵」就把垂直速度 <code>vy</code> 改成 <code>-100</code>（負數＝往上飛），同時播放 6 格拍翅動畫。</p>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-loops">
+        <div class="blk-head">當啟動時</div>
+        <div class="blk-body">
+          <div class="blk c-scene"><div class="blk-head">設定背景顏色為 <span class="val num">9</span>（天空藍），全螢幕特效 <span class="val drop">暴風雪</span></div></div>
+          <div class="blk c-info"><div class="blk-head">設定分數為 <span class="val num">0</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">鴨子</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">鴨子</span> 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">鴨子</span> 加速度 <span class="val drop">ay</span> 為 <span class="val num">300</span>（重力往下拉）</div></div>
+          <div class="blk c-anim"><div class="blk-head">建立動畫 <span class="val var">拍翅動畫</span>（動作：<span class="val drop">走路</span>，間隔 25 ms）加入 6 張拍翅影格</div></div>
+          <div class="blk c-anim"><div class="blk-head">將 <span class="val var">拍翅動畫</span> 綁定到 <span class="val var">鴨子</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-controller">
+        <div class="blk-head">當 <span class="val drop">任意</span> 按鈕 <span class="val drop">按下</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">鴨子</span> 速度 <span class="val drop">vy</span> 為 <span class="val num">-100</span>（往上衝）</div></div>
+          <div class="blk c-anim"><div class="blk-head">啟動 <span class="val var">鴨子</span> 動畫動作為 <span class="val drop">走路</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head"><span class="val var">鴨子</span> 開始特效 <span class="val drop">圓環</span> 持續 <span class="val num">300</span> ms</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-game">
+        <div class="blk-head">當遊戲更新時（邊界死亡檢查）</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">鴨子</span> vy &gt; 0</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-anim"><div class="blk-head">啟動 <span class="val var">鴨子</span> 動畫動作為 <span class="val drop">走路</span></div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic">鴨子底部 &gt; 120 或 鴨子頂部 &lt; 0</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-game"><div class="blk-head">遊戲結束 <span class="val drop">失敗</span></div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<p><b>小提示：</b>MakeCode 內建動畫動作名稱預設只有「走路 / 待機 / 跳躍」，所以這裡借用「<code>走路</code>」來當作鴨子的拍翅動畫名稱。</p>
+
+<h3>步驟 2：每 1.5 秒生成一組上下樹幹 ＋ 隱形計分線</h3>
+<p>我們準備 4 種縫隙位置（<code>缺口編號 0~3</code>）：<code>0</code> 號縫隙在最上面（上樹幹很短、下樹幹很長），<code>3</code> 號縫隙在最下面（上樹幹很長、下樹幹很短），中間都要留出約 <b>45～50 像素</b> 的高度讓鴨子飛過去！</p>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-game">
+        <div class="blk-head">每隔 <span class="val num">1500</span> 毫秒更新一次</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">缺口編號</span> 設為 <span class="val pill c-math">隨機取數 <span class="val num">0</span> 到 <span class="val num">3</span></span></div></div>
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic">缺口編號 = 0</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-vars"><div class="blk-head"><span class="val var">上方圖片</span> = <span class="val img-chip">超短樹幹(16px)</span>；<span class="val var">下方圖片</span> = <span class="val img-chip">超長樹幹(56px)</span></div></div></div>
+            <div class="blk-mid">否則如果 <span class="val hex c-logic">缺口編號 = 1</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-vars"><div class="blk-head"><span class="val var">上方圖片</span> = <span class="val img-chip">短樹幹(24px)</span>；<span class="val var">下方圖片</span> = <span class="val img-chip">長樹幹(48px)</span></div></div></div>
+            <div class="blk-mid">否則如果 <span class="val hex c-logic">缺口編號 = 2</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-vars"><div class="blk-head"><span class="val var">上方圖片</span> = <span class="val img-chip">中樹幹(36px)</span>；<span class="val var">下方圖片</span> = <span class="val img-chip">中樹幹(36px)</span></div></div></div>
+            <div class="blk-mid">否則</div>
+            <div class="blk-body"><div class="blk c-vars"><div class="blk-head"><span class="val var">上方圖片</span> = <span class="val img-chip">長樹幹(56px)</span>；<span class="val var">下方圖片</span> = <span class="val img-chip">短樹幹(24px)</span></div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">缺口圖片</span> = <span class="val pill c-sprites">建立空白圖片 寬 <span class="val num">2</span> × 高 <span class="val pill c-scene">畫面高度</span></span>，填滿顏色 <span class="val num">1</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">缺口精靈</span> = <span class="val pill c-sprites">建立角色 <span class="val var">缺口圖片</span> 種類 <span class="val drop">缺口</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">缺口精靈</span> <span class="val drop">自動銷毀</span> 開啟、<span class="val drop">隱形</span> 開啟、左邊=畫面寬、vx = <span class="val num">-45</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">從側邊發射 <span class="val var">上方圖片</span> (vx=-45, vy=0)，設定頂部 = <span class="val num">0</span>（貼齊天花板）</div></div>
+          <div class="blk c-vars"><div class="blk-head">從側邊發射 <span class="val var">下方圖片</span> (vx=-45, vy=0)，設定底部 = <span class="val pill c-scene">畫面高度</span>（貼齊地板）</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">缺口</span> 時（精準加 1 分）</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic">另一個角色右邊 - 角色左邊 &lt; 2</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">1</span></div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">投射物</span> 時（撞到樹幹）</div>
+        <div class="blk-body">
+          <div class="blk c-game"><div class="blk-head">遊戲結束 <span class="val drop">失敗</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why"><b>為什麼加分要寫 <code>另一個角色右邊 - 角色左邊 &lt; 2</code>？</b>
+  <ol>
+    <li>鴨子寬度約 16 像素，隱形計分線寬度 2 像素。當線剛碰到鴨子右邊時，兩人會持續重疊好幾幀（大概 10 多幀）。如果直接寫「碰到就加 1 分」，飛過一根樹幹會連加 10 幾分！</li>
+    <li>加上 <code>線的右邊 - 鴨子左邊 &lt; 2</code> 後，只有「計分線<b>快要完全離開鴨子屁股（左邊）</b>的那最後 1 幀」條件才會成立，保證每過一組樹幹只加 1 分！</li>
+  </ol>
+</div>
+<div class="try"><b>試試看：</b>把 <code>每隔 1500 毫秒</code> 改成 <code>1100</code>，或把 <code>vy = -100</code> 改成 <code>-120</code>，調整出你覺得最順手的手感。</div>
+<div class="stuck"><b>卡住了？</b>如果鴨子穿過樹幹沒死，檢查上方和下方樹幹圖片是不是用「從側邊發射投射物」產生的（預設種類才是「投射物」）；如果隱形線一直看得到，檢查有沒有開啟 <code>隱形 (Invisible)</code>！</div>
+
+<div class="js-section">
+<h3>完整 JavaScript 程式碼對照（對應上方全部積木）</h3>
+  <div class="compare-col js-col">
+    <div class="compare-head">完整 JavaScript（falling duck.js）</div>
+    <pre class="js-pane"><span class="kw">enum</span> ActionKind { Walking, Idle, Jumping }
+<span class="kw">namespace</span> SpriteKind { <span class="kw">export const</span> Gap = SpriteKind.<span class="fn">create</span>() }
+controller.anyButton.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () {
+    mySprite.vy = <span class="num">-100</span>
+    animation.<span class="fn">setAction</span>(mySprite, ActionKind.Walking)
+    mySprite.<span class="fn">startEffect</span>(effects.rings, <span class="num">300</span>)
+})
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Gap, <span class="kw">function</span> (sprite, otherSprite) {
+    <span class="kw">if</span> (otherSprite.right - sprite.left &lt; <span class="num">2</span>) {
+        info.<span class="fn">changeScoreBy</span>(<span class="num">1</span>)
+    }
+})
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Projectile, <span class="kw">function</span> (sprite, otherSprite) {
+    game.<span class="fn">gameOver</span>(<span class="kw">false</span>)
+})
+scene.<span class="fn">setBackgroundColor</span>(<span class="num">9</span>)
+info.<span class="fn">setScore</span>(<span class="num">0</span>)
+effects.blizzard.<span class="fn">startScreenEffect</span>()
+<span class="kw">let</span> mySprite = sprites.<span class="fn">create</span>(img<span class="str">`...鴨子`</span>, SpriteKind.Player)
+mySprite.ay = <span class="num">300</span>
+<span class="cm">// 建立 6 格拍翅 anim 並 attachAnimation(mySprite, anim)</span>
+game.<span class="fn">onUpdate</span>(<span class="kw">function</span> () {
+    <span class="kw">if</span> (mySprite.vy &gt; <span class="num">0</span>) { animation.<span class="fn">setAction</span>(mySprite, ActionKind.Walking) }
+    <span class="kw">if</span> (mySprite.bottom &gt; <span class="num">120</span> || mySprite.top &lt; <span class="num">0</span>) { game.<span class="fn">gameOver</span>(<span class="kw">false</span>) }
+})
+game.<span class="fn">onUpdateInterval</span>(<span class="num">1500</span>, <span class="kw">function</span> () {
+    gap = <span class="fn">randint</span>(<span class="num">0</span>, <span class="num">3</span>)
+    <span class="cm">// 依 gap (0..3) 設定 topImage 與 bottomImage</span>
+    gapImage = image.<span class="fn">create</span>(<span class="num">2</span>, scene.<span class="fn">screenHeight</span>())
+    gapImage.<span class="fn">fill</span>(<span class="num">1</span>)
+    gapSprite = sprites.<span class="fn">create</span>(gapImage, SpriteKind.Gap)
+    gapSprite.<span class="fn">setFlag</span>(SpriteFlag.AutoDestroy, <span class="kw">true</span>)
+    gapSprite.<span class="fn">setFlag</span>(SpriteFlag.Invisible, <span class="kw">true</span>)
+    gapSprite.left = scene.<span class="fn">screenWidth</span>()
+    gapSprite.vx = <span class="num">-45</span>
+    projectile = sprites.<span class="fn">createProjectileFromSide</span>(topImage, <span class="num">-45</span>, <span class="num">0</span>); projectile.top = <span class="num">0</span>
+    projectile = sprites.<span class="fn">createProjectileFromSide</span>(bottomImage, <span class="num">-45</span>, <span class="num">0</span>); projectile.bottom = scene.<span class="fn">screenHeight</span>()
+})</pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 8 ==================== -->
+<h2 id="u8">單元八：熱氣球歷險記 <span class="tag lv3">動作物理</span> <small>（hot-air-balloon.js）</small></h2>
+<div class="goal"><b>想要：</b>長按任意鍵點燃噴火器讓熱氣球上升、放開就下降，每一幀都加 1 分！同時背景有太陽、緩慢滾動的遠山與白雲（多層次景深），還要閃避空中的飛碟、小鳥與樹梢，貼近地面太久還會發出警告並扣命！</div>
+
+<table>
+  <tr><th>中文變數 / 函式</th><th>原 JS 名稱</th><th>型態</th><th>用途說明</th></tr>
+  <tr><td><code>背景層</code> / <code>山脈</code></td><td>Background / Mountain</td><td>自訂角色種類</td><td>不參與碰撞的背景太陽與持續左移的山脈</td></tr>
+  <tr><td><code>熱氣球</code> / <code>充氣圖</code> / <code>洩氣圖</code></td><td>balloon / balloonInflated / balloonDeflated</td><td>角色 / 圖片</td><td>主角熱氣球（z=100）與按鍵切換的兩張圖片</td></tr>
+  <tr><td><code>飛碟</code> / <code>小鳥</code> / <code>雲朵</code> / <code>樹</code></td><td>saucer / bird / cloud / tree</td><td>角色</td><td>四種生成物件（飛碟、鳥、樹會扣命，雲是純背景幽靈）</td></tr>
+  <tr><td><code>近地計數</code> / <code>最後產生的山</code></td><td>nearGroundCount / lastCreatedMountain</td><td>數字 / 角色</td><td>偵測貼地時間與無縫銜接下一座山的座標</td></tr>
+  <tr><td><code>隨機生成物件(骰子)</code></td><td>spawnSomething(roll)</td><td>函式</td><td>依 0~100 骰子點數決定生成哪一種物件</td></tr>
+</table>
+
+<h3>步驟 1：開局初始化、背景太陽與兩座無縫山脈</h3>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-loops">
+        <div class="blk-head">當啟動時</div>
+        <div class="blk-body">
+          <div class="blk c-music"><div class="blk-head">設定音量為 <span class="val num">0</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">熱氣球</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val var">洩氣圖</span> 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-scene"><div class="blk-head">設定背景顏色為 <span class="val num">9</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">熱氣球</span> ay=<span class="val num">35</span>、<span class="val drop">停留在畫面內</span> 開啟、圖層 z=<span class="val num">100</span></div></div>
+          <div class="blk c-info"><div class="blk-head">設定分數為 <span class="val num">0</span>，生命值為 <span class="val num">3</span></div></div>
+          <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">建立動畫陣列</span>（飛碟2幀、鳥向左4幀、鳥向右4幀）</div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">太陽</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">太陽</span> 種類 <span class="val drop">背景層</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">太陽</span> 底部=畫面高、<span class="val drop">幽靈</span> 開啟、圖層 z=<span class="val num">-20</span></div></div>
+          <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">放置山脈</span>(0) → <span class="val drop">放置山脈</span>(最後產生的山.右邊)</div></div>
+          <div class="blk c-game"><div class="blk-head">設定對話框外框，顯示說明文字（在中央）</div></div>
+          <div class="blk c-loops"><div class="blk-head">重複 2 次：呼叫 <span class="val drop">隨機生成物件</span>(<span class="val pill c-math">隨機 0~40</span>)</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-controller">
+        <div class="blk-head">當 <span class="val drop">任意</span> 按鈕 <span class="val drop">按下</span> / <span class="val drop">放開</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">按下：<span class="val var">熱氣球</span> 開啟噴火特效 × 2，ay = <span class="val num">-50</span>，換成 <span class="val var">充氣圖</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">放開：<span class="val var">熱氣球</span> ay = <span class="val num">50</span>，清除粒子特效，換成 <span class="val var">洩氣圖</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">投射物</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-info"><div class="blk-head">生命值改變 <span class="val num">-1</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">另一個角色</span> <span class="val drop">幽靈</span> 為 <span class="val drop">開啟</span>（避免重複扣血）</div></div>
+          <div class="blk c-sprites"><div class="blk-head"><span class="val var">角色</span> 說話 <span class="val str">"哎呀！"</span> 持續 <span class="val num">500</span> ms</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>步驟 2：生成物件函式（飛碟、樹、雲、鳥）與視差／貼地迴圈</h3>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">隨機生成物件</span> (骰子)</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 骰子 ≤ 2 那麼 <span class="val pill c-func">建立飛碟</span>（50% vx=±40，播動畫）</div>
+            <div class="blk-mid">否則如果 骰子 ≤ 6 那麼 <span class="val pill c-func">建立大樹</span>（vx=-30，貼齊畫面底部）</div>
+            <div class="blk-mid">否則如果 骰子 ≤ 24 那麼 <span class="val pill c-func">建立白雲</span>（vx=-5，z=-10，幽靈開啟）</div>
+            <div class="blk-mid">否則如果 骰子 ≤ 40 那麼 <span class="val pill c-func">建立小鳥</span>（50% vx=±20，依方向播鳥動畫）</div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-game">
+        <div class="blk-head">每幀更新 / 每 750ms 更新</div>
+        <div class="blk-body">
+          <div class="blk c-info"><div class="blk-head">當遊戲更新：分數改變 <span class="val num">1</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">當遊戲更新：<span class="val var">熱氣球</span> vy = <span class="val pill c-math">限制在 <span class="val num">-25</span> ~ <span class="val num">25</span></span></div></div>
+          <div class="blk c-func"><div class="blk-head">每 750ms：呼叫 <span class="val drop">隨機生成物件</span>(<span class="val pill c-math">隨機 0~100</span>)</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-loops">
+        <div class="blk-head">重複無限次（貼地警告）</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head"><span class="val var">近地計數</span> = <span class="val num">-1</span></div></div>
+          <div class="blk c-loops">
+            <div class="blk-head">當 <span class="val hex c-logic">熱氣球底部 ≥ 畫面高 - 1</span> 重複</div>
+            <div class="blk-body">
+              <div class="blk c-sprites"><div class="blk-head"><span class="val var">熱氣球</span> 說話 <span class="val str">"拉高！"</span> 100 ms</div></div>
+              <div class="blk c-vars"><div class="blk-head"><span class="val var">近地計數</span> 改變 <span class="val num">1</span></div></div>
+              <div class="blk c-logic">
+                <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">近地計數</span> &gt; 25</span> 那麼</div>
+                <div class="blk-body">
+                  <div class="blk c-info"><div class="blk-head">生命值改變 <span class="val num">-1</span></div></div>
+                  <div class="blk c-vars"><div class="blk-head"><span class="val var">近地計數</span> = <span class="val num">-20</span></div></div>
+                </div>
+                <div class="blk-foot"></div>
+              </div>
+              <div class="blk c-loops"><div class="blk-head">暫停 <span class="val num">25</span> ms</div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-game">
+        <div class="blk-head">每隔 <span class="val num">200</span> 毫秒（遠山捲動）</div>
+        <div class="blk-body">
+          <div class="blk c-loops"><div class="blk-head">所有 <span class="val drop">山脈</span> x 改變 <span class="val num">-1</span></div></div>
+          <div class="blk c-logic">
+            <div class="blk-head">如果 最後產生的山.右邊 &lt; 畫面寬 那麼</div>
+            <div class="blk-body"><div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">放置山脈</span>(最後產生的山.右邊)</div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why"><b>為什麼：</b>
+  <ul>
+    <li><b>60% 安全空檔：</b>每 750ms 抽 <code>0~100</code>，但只有 <code>0~40</code> 會生東西，代表有 60% 機率是「空白安全區」，天空才不會擠滿障礙物。</li>
+    <li><b>貼地緩衝時間：</b>貼地時 <code>近地計數</code> 從 <code>-1</code> 每次加 1，超過 <code>25</code> 才扣血並重設成 <code>-20</code>，給你約 1 秒多反應時間拉高，不會一落地就連扣 3 命。</li>
+    <li><b>圖層 z：</b>把太陽(-20)、遠山(-15)、雲(-10) 放在後面並開啟 <code>幽靈</code>，才不會把主角擋住或誤判撞山扣命。</li>
+  </ul>
+</div>
+<div class="try"><b>試試看：</b>把 <code>限制在 -25 到 25</code> 改成 <code>-40 到 40</code>，熱氣球的升降反應會更靈敏！</div>
+<div class="stuck"><b>卡住了？</b>如果熱氣球一直撞到雲扣血，檢查 <code>建立白雲</code> 裡有沒有開啟 <code>幽靈 (Ghost)</code>。</div>
+
+<div class="js-section">
+<h3>完整 JavaScript 程式碼對照（對應上方全部積木）</h3>
+  <div class="compare-col js-col">
+    <div class="compare-head">完整 JavaScript（hot-air-balloon.js）</div>
+    <pre class="js-pane"><span class="kw">namespace</span> SpriteKind {
+    <span class="kw">export const</span> Background = SpriteKind.<span class="fn">create</span>()
+    <span class="kw">export const</span> Mountain = SpriteKind.<span class="fn">create</span>()
+}
+<span class="kw">function</span> <span class="fn">spawnSomething</span> (roll: <span class="kw">number</span>) {
+    <span class="kw">if</span> (roll &lt;= <span class="num">2</span>) { <span class="fn">createSaucer</span>() }
+    <span class="kw">else if</span> (roll &lt;= <span class="num">6</span>) { <span class="fn">createTree</span>() }
+    <span class="kw">else if</span> (roll &lt;= <span class="num">24</span>) { <span class="fn">createCloud</span>() }
+    <span class="kw">else if</span> (roll &lt;= <span class="num">40</span>) { <span class="fn">createBird</span>() }
+}
+controller.anyButton.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () {
+    balloon.<span class="fn">startEffect</span>(effects.fire); balloon.<span class="fn">startEffect</span>(effects.fire)
+    balloon.ay = <span class="num">-50</span>; balloon.<span class="fn">setImage</span>(balloonInflated)
+})
+controller.anyButton.<span class="fn">onEvent</span>(ControllerButtonEvent.Released, <span class="kw">function</span> () {
+    balloon.ay = <span class="num">50</span>; effects.<span class="fn">clearParticles</span>(balloon); balloon.<span class="fn">setImage</span>(balloonDeflated)
+})
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Projectile, <span class="kw">function</span> (sprite, otherSprite) {
+    info.<span class="fn">changeLifeBy</span>(<span class="num">-1</span>)
+    otherSprite.<span class="fn">setFlag</span>(SpriteFlag.Ghost, <span class="kw">true</span>)
+    sprite.<span class="fn">say</span>(<span class="str">"ow!"</span>, <span class="num">500</span>)
+})
+<span class="cm">// 開局設定 balloon (ay=35, z=100)、sun (z=-20, Ghost)、兩座 Mountain (z=-15)</span>
+game.<span class="fn">onUpdate</span>(<span class="kw">function</span> () { info.<span class="fn">changeScoreBy</span>(<span class="num">1</span>) })
+game.<span class="fn">onUpdate</span>(<span class="kw">function</span> () { balloon.vy = Math.<span class="fn">constrain</span>(balloon.vy, <span class="num">-25</span>, <span class="num">25</span>) })
+game.<span class="fn">onUpdateInterval</span>(<span class="num">750</span>, <span class="kw">function</span> () { <span class="fn">spawnSomething</span>(<span class="fn">randint</span>(<span class="num">0</span>, <span class="num">100</span>)) })
+<span class="fn">forever</span>(<span class="kw">function</span> () {
+    nearGroundCount = <span class="num">-1</span>
+    <span class="kw">while</span> (balloon.bottom &gt;= scene.<span class="fn">screenHeight</span>() - <span class="num">1</span>) {
+        balloon.<span class="fn">say</span>(<span class="str">"pull up!"</span>, <span class="num">100</span>)
+        nearGroundCount += <span class="num">1</span>
+        <span class="kw">if</span> (nearGroundCount &gt; <span class="num">25</span>) { info.<span class="fn">changeLifeBy</span>(<span class="num">-1</span>); nearGroundCount = <span class="num">-20</span> }
+        <span class="fn">pause</span>(<span class="num">25</span>)
+    }
+})
+game.<span class="fn">onUpdateInterval</span>(<span class="num">200</span>, <span class="kw">function</span> () {
+    <span class="kw">for</span> (<span class="kw">let</span> value <span class="kw">of</span> sprites.<span class="fn">allOfKind</span>(SpriteKind.Mountain)) { value.x += <span class="num">-1</span> }
+    <span class="kw">if</span> (lastCreatedMountain.right &lt; scene.<span class="fn">screenWidth</span>()) { <span class="fn">placeMountain</span>(lastCreatedMountain.right) }
+})</pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 9 ==================== -->
+<h2 id="u9">單元九：小兔跑酷 <span class="tag lv3">動作物理</span> <small>（bunny-hop.js）</small></h2>
+<div class="goal"><b>想要：</b>小兔在草地上不斷奔跑（x=20），按 A 鍵跳躍閃避從右邊高速衝來的障礙物；天空有飛鳥、白雲，地面有小樹與青草裝飾；障礙物順利飛出畫面時自動加 1 分，撞到障礙物則融化結束！</div>
+
+<table>
+  <tr><th>中文變數 / 函式</th><th>原 JS 名稱</th><th>型態</th><th>用途說明</th></tr>
+  <tr><td><code>障礙物</code></td><td>SpriteKind.Obstacle</td><td>自訂角色種類</td><td>地面障礙物（撞到遊戲結束、銷毀時加 1 分）</td></tr>
+  <tr><td><code>小兔</code> / <code>小鳥</code> / <code>重力</code></td><td>bunny / bird / gravity (=400)</td><td>角色 / 數字</td><td>主角、空中飛鳥（vx=-120）、重力常數</td></tr>
+  <tr><td><code>雲朵陣列</code> / <code>樹木陣列</code> / <code>草陣列</code> / <code>障礙物陣列</code></td><td>clouds / trees / grassImages / obstacles</td><td>圖片陣列</td><td>在 <code>設定影格()</code> 中初始化的所有美術影格</td></tr>
+</table>
+
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-loops">
+        <div class="blk-head">當啟動時</div>
+        <div class="blk-body">
+          <div class="blk c-scene"><div class="blk-head">設定背景顏色為 <span class="val num">13</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">小兔</span> 設為 <span class="val pill c-sprites">建立角色 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">重力</span> = <span class="val num">400</span>；設定 <span class="val var">小兔</span> ay=<span class="val var">重力</span>、x=<span class="val num">20</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">小鳥</span> 設為 <span class="val pill c-sprites">建立角色 種類 <span class="val drop">投射物</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">小鳥</span> 位置 (160, 20)，速度 vx=<span class="val num">-120</span></div></div>
+          <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">設定影格</span>（建立跑步影格、鳥、雲、樹、草、障礙物陣列）</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-controller">
+        <div class="blk-head">當 <span class="val drop">A</span> 按鈕 <span class="val drop">按下</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-anim"><div class="blk-head">停止 <span class="val var">小兔</span> 所有動畫</div></div>
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">小兔</span> ay = 0</span> 那麼（代表站在地上）</div>
+            <div class="blk-body">
+              <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">小兔</span> 圖片為 <span class="val img-chip">跳躍小兔</span></div></div>
+              <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">小兔</span> vy=<span class="val num">-160</span>，ay=<span class="val var">重力</span></div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">障礙物</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-game"><div class="blk-head">設定結束特效 <span class="val drop">融化</span>，遊戲結束 <span class="val drop">失敗</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-sprites">
+        <div class="blk-head">當 <span class="val drop">障礙物</span> 銷毀時</div>
+        <div class="blk-body"><div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">1</span></div></div></div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-game">
+        <div class="blk-head">當遊戲更新時（小鳥循環 &amp; 小兔落地）</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 小鳥.x &lt; 0 那麼</div>
+            <div class="blk-body"><div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">小鳥</span> 位置 (<span class="val pill c-math">隨機 160~240</span>, <span class="val pill c-math">隨機 20~60</span>)</div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic">小兔底部 &gt; 105</span> 那麼</div>
+            <div class="blk-body">
+              <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">小兔</span> 底部=105、vy=0、ay=0</div></div>
+              <div class="blk c-anim"><div class="blk-head">播放 <span class="val var">小兔</span> 跑步動畫 (50 ms，循環)</div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-game">
+        <div class="blk-head">定時生成障礙物與背景裝飾</div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">每 2000ms：從側邊發射 <span class="val pill c-arrays">障礙物陣列</span> (vx=-100)，底部=105，種類=<span class="val drop">障礙物</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">每 1000ms：40% 機率呼叫 <span class="val drop">建立白雲</span> (vx=-30，底部 30~55，z=-2)</div></div>
+          <div class="blk c-sprites"><div class="blk-head">每 200ms：40% 機率生成 <span class="val var">青草</span> (vx=-50，底部=100，z=-1)</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-loops">
+        <div class="blk-head">重複無限次（雙連樹叢）</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 60% 機率 那麼</div>
+            <div class="blk-body">
+              <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">建立樹</span> (vx=-50，底部=100，z=-1)</div></div>
+              <div class="blk c-logic">
+                <div class="blk-head">如果 50% 機率 那麼</div>
+                <div class="blk-body"><div class="blk c-loops"><div class="blk-head">暫停 <span class="val pill c-math">隨機 150~300</span> ms → 再呼叫 <span class="val drop">建立樹</span></div></div></div>
+                <div class="blk-foot"></div>
+              </div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+          <div class="blk c-loops"><div class="blk-head">暫停 <span class="val num">1500</span> ms</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why"><b>為什麼：</b>把落地線設在 <code>y = 105</code> 並將 <code>ay</code> 歸零，就能在不畫磚塊地圖的情況下，用純座標模擬出地面與單段跳躍鎖定。</div>
+<div class="try"><b>試試看：</b>在 <code>當啟動時</code> 加上 <code>設定分數</code> 與「每 10 分讓障礙物速度加快 <code>-10</code>」，做出越來越快的挑戰！</div>
+<div class="stuck"><b>卡住了？</b>如果小兔在空中還能一直連跳，檢查 <code>A 按鈕按下</code> 裡有沒有加上 <code>如果 小兔 ay = 0</code> 的判斷。</div>
+
+<div class="js-section">
+<h3>完整 JavaScript 程式碼對照（對應上方全部積木）</h3>
+  <div class="compare-col js-col">
+    <div class="compare-head">完整 JavaScript（bunny-hop.js）</div>
+    <pre class="js-pane"><span class="kw">namespace</span> SpriteKind { <span class="kw">export const</span> Obstacle = SpriteKind.<span class="fn">create</span>() }
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Obstacle, <span class="kw">function</span> (sprite, otherSprite) {
+    game.<span class="fn">setGameOverEffect</span>(<span class="kw">false</span>, effects.melt)
+    game.<span class="fn">gameOver</span>(<span class="kw">false</span>)
+})
+controller.A.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () {
+    animation.<span class="fn">stopAnimation</span>(animation.AnimationTypes.All, bunny)
+    <span class="kw">if</span> (bunny.ay == <span class="num">0</span>) {
+        bunny.<span class="fn">setImage</span>(img<span class="str">`...跳躍小兔`</span>)
+        bunny.vy = <span class="num">-160</span>
+        bunny.ay = gravity
+    }
+})
+sprites.<span class="fn">onDestroyed</span>(SpriteKind.Obstacle, <span class="kw">function</span> (sprite) {
+    info.<span class="fn">changeScoreBy</span>(<span class="num">1</span>)
+})
+scene.<span class="fn">setBackgroundColor</span>(<span class="num">13</span>)
+<span class="kw">let</span> gravity = <span class="num">400</span>
+bunny.ay = gravity; bunny.x = <span class="num">20</span>
+bird.<span class="fn">setPosition</span>(<span class="num">160</span>, <span class="num">20</span>); bird.<span class="fn">setVelocity</span>(<span class="num">-120</span>, <span class="num">0</span>)
+<span class="fn">setupFrames</span>()
+game.<span class="fn">onUpdate</span>(<span class="kw">function</span> () {
+    <span class="kw">if</span> (bird.x &lt; <span class="num">0</span>) { bird.<span class="fn">setPosition</span>(<span class="fn">randint</span>(<span class="num">160</span>, <span class="num">240</span>), <span class="fn">randint</span>(<span class="num">20</span>, <span class="num">60</span>)) }
+})
+game.<span class="fn">onUpdate</span>(<span class="kw">function</span> () {
+    <span class="kw">if</span> (bunny.bottom &gt; <span class="num">105</span>) {
+        bunny.bottom = <span class="num">105</span>; bunny.vy = <span class="num">0</span>; bunny.ay = <span class="num">0</span>
+        animation.<span class="fn">runImageAnimation</span>(bunny, bunnyFrames, <span class="num">50</span>, <span class="kw">true</span>)
+    }
+})
+game.<span class="fn">onUpdateInterval</span>(<span class="num">2000</span>, <span class="kw">function</span> () {
+    projectile = sprites.<span class="fn">createProjectileFromSide</span>(obstacles[<span class="fn">randint</span>(<span class="num">0</span>, obstacles.length - <span class="num">1</span>)], <span class="num">-100</span>, <span class="num">0</span>)
+    projectile.bottom = <span class="num">105</span>; projectile.<span class="fn">setKind</span>(SpriteKind.Obstacle)
+})
+<span class="fn">forever</span>(<span class="kw">function</span> () {
+    <span class="kw">if</span> (Math.<span class="fn">percentChance</span>(<span class="num">60</span>)) {
+        <span class="fn">createTree</span>()
+        <span class="kw">if</span> (Math.<span class="fn">percentChance</span>(<span class="num">50</span>)) { <span class="fn">pause</span>(<span class="fn">randint</span>(<span class="num">150</span>, <span class="num">300</span>)); <span class="fn">createTree</span>() }
+    }
+    <span class="fn">pause</span>(<span class="num">1500</span>)
+})</pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 10 ==================== -->
+<h2 id="u10">單元十：跳跳貓咪 <span class="tag lv4">平台地圖</span> <small>（cat-jumper.js）</small></h2>
+<div class="goal"><b>想要：</b>打造 3 關橫向捲軸平台跳躍！貓咪靠牆會「抓牆緩停」、左右移動會自動翻轉貼圖；踩在敵人頭上加 3 分、碰到旋轉金幣加 1 分、碰到花朵會召喚追蹤蜜蜂、碰到上下噴動的火球扣 2 命，踩到終點磚過關！</div>
+
+<table>
+  <tr><th>中文變數 / 函式 / 種類</th><th>原 JS 名稱</th><th>型態</th><th>用途說明</th></tr>
+  <tr><td><code>金幣</code> / <code>花朵</code> / <code>火球</code></td><td>Coin / Flower / Fireball</td><td>自訂角色種類</td><td>由地圖特殊磚塊掃描生成的道具與機關</td></tr>
+  <tr><td><code>跳跳貓</code> / <code>當前關卡</code></td><td>Hops_and_Paw / current_level</td><td>角色 / 數字</td><td>貓咪主角與關卡編號 (0, 1, 2)</td></tr>
+  <tr><td><code>蜜蜂</code> / <code>開始關卡</code></td><td>bee / startLevel()</td><td>角色 / 函式</td><td>碰花朵後生成的追蹤敵人，與完整關卡載入函式</td></tr>
+</table>
+
+<h3>步驟 1：開局設定、跳躍與牆壁抓附／翻轉動畫</h3>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-loops">
+        <div class="blk-head">當啟動時</div>
+        <div class="blk-body">
+          <div class="blk c-scene"><div class="blk-head">設定背景顏色為 9 與背景圖片</div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">當前關卡</span> = <span class="val num">0</span></div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">跳跳貓</span> 設為 <span class="val pill c-sprites">建立角色 <span class="val img-chip">貓咪</span> 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-controller"><div class="blk-head">用方向鍵控制 <span class="val var">跳跳貓</span> vx=<span class="val num">80</span> vy=<span class="val num">0</span></div></div>
+          <div class="blk c-func"><div class="blk-head">呼叫函式 <span class="val drop">開始關卡</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-controller">
+        <div class="blk-head">當 <span class="val drop">A</span> 按鈕 <span class="val drop">按下</span> 時</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">跳跳貓</span> vy = 0</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">跳跳貓</span> vy = <span class="val num">-150</span></div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-game">
+        <div class="blk-head">當遊戲更新時（姿態切換 ＋ 抓牆 ＋ 左右翻轉）</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 vy &lt; 0 換成 <span class="val img-chip">上升貓</span>；否則如果 vy &gt; 0 換成 <span class="val img-chip">下落貓</span></div>
+            <div class="blk-mid">否則如果 x % 2 = 0 換成 <span class="val img-chip">跑步1</span>；否則換成 <span class="val img-chip">跑步2</span></div>
+          </div>
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-scene">(撞左牆 或 撞右牆) 且 vy ≥ 0</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-sprites"><div class="blk-head">vy = 0、ay = 0、換成 <span class="val img-chip">抓牆貓</span></div></div></div>
+            <div class="blk-mid">否則</div>
+            <div class="blk-body"><div class="blk c-sprites"><div class="blk-head">ay = <span class="val num">350</span></div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+          <div class="blk c-logic">
+            <div class="blk-head">如果 vx &lt; 0 或 撞左牆 那麼</div>
+            <div class="blk-body"><div class="blk c-sprites"><div class="blk-head">將 <span class="val var">跳跳貓</span> 圖片水平翻轉 (flipX)</div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>步驟 2：開始關卡函式（地圖切換、掃描磚塊生成金幣/花朵/火球）與碰撞事件</h3>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">開始關卡</span></div>
+        <div class="blk-body">
+          <div class="blk c-scene"><div class="blk-head">依 <span class="val var">當前關卡</span> (0/1/2) 切換地圖 level / level_0 / level_1；否則遊戲勝利</div></div>
+          <div class="blk c-scene"><div class="blk-head">將 <span class="val var">跳跳貓</span> 放到隨機 <span class="val img-chip">出生磚(tile6)</span>，並把該磚擦成空氣(tile0)</div></div>
+          <div class="blk c-scene"><div class="blk-head">鏡頭跟隨 <span class="val var">跳跳貓</span>；設定生命值 = <span class="val num">5</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">銷毀場上所有 <span class="val drop">敵人</span>、<span class="val drop">金幣</span>、<span class="val drop">花朵</span></div></div>
+          <div class="blk c-loops"><div class="blk-head">掃描所有 <span class="val img-chip">金幣磚(tile4)</span> → 生成旋轉 <span class="val drop">金幣</span> (9幀動畫) 並擦成空氣</div></div>
+          <div class="blk c-loops"><div class="blk-head">掃描所有 <span class="val img-chip">花朵磚(tile5)</span> → 生成 <span class="val drop">花朵</span> 並擦成空氣</div></div>
+          <div class="blk c-loops"><div class="blk-head">掃描所有 <span class="val img-chip">火球磚(tile11)</span> → 生成 <span class="val drop">火球</span>、執行路徑動畫 <code>"c 0 -100 0 100 0 0"</code> (2000ms循環，上下來回噴發) ＋ 火焰特效</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-sprites">
+        <div class="blk-head">所有碰撞與地圖磚塊事件</div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">玩家碰 <span class="val drop">金幣</span>：分數 +1，銷毀金幣</div></div>
+          <div class="blk c-sprites"><div class="blk-head">玩家碰 <span class="val drop">火球</span>：生命 -2，銷毀火球</div></div>
+          <div class="blk c-sprites"><div class="blk-head">玩家碰 <span class="val drop">花朵</span>：銷毀花朵，於 (貓x+80, 貓y-80) 生 <span class="val var">蜜蜂</span> 跟隨貓咪(速度50)</div></div>
+          <div class="blk c-sprites"><div class="blk-head">玩家碰 <span class="val drop">敵人</span>：銷毀敵人；若 <code>貓.y &lt; 敵人.y</code> 分數+3，否則生命-1</div></div>
+          <div class="blk c-scene"><div class="blk-head">玩家重疊 <span class="val img-chip">岩漿磚(tile3)</span>：融化特效，遊戲結束失敗</div></div>
+          <div class="blk c-scene"><div class="blk-head">玩家重疊 <span class="val img-chip">終點磚(tile2)</span>：<span class="val var">當前關卡</span> +1，呼叫 <span class="val drop">開始關卡</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why"><b>為什麼：</b>
+  <ul>
+    <li><b>踩頭判定：</b><code>跳跳貓.y &lt; 敵人.y</code> 代表貓咪重心在敵人上方（從頭頂踩下去），用同一條積木同時處理「踩死敵人加 3 分」和「被撞傷扣 1 命」。</li>
+    <li><b>奇偶數跑步動畫：</b>用 <code>x % 2 = 0</code> 看水平座標是奇數還是偶數，交替切換兩張跑步圖，不用計時器也會動雙腳！</li>
+    <li><b>抓牆＋蹬牆跳：</b>撞到左右牆壁且正在往下掉時把 <code>vy</code> 與 <code>ay</code> 歸零，貓咪就會像忍者一樣黏在牆上；而且因為此時 <code>vy == 0</code>，再按 A 鍵就能直接「蹬牆跳」！</li>
+  </ul>
+</div>
+<div class="try"><b>試試看：</b>自己打開地圖編輯器畫第 4 關（<code>level_2</code>），擺上金幣磚、火球磚與終點磚，再把 <code>開始關卡</code> 多加一個 <code>否則如果 當前關卡 = 3</code>！</div>
+<div class="stuck"><b>卡住了？</b>如果下一關出現上一關殘留的怪物，檢查 <code>開始關卡</code> 裡有沒有把所有敵人、金幣、花朵全部銷毀。</div>
+
+<div class="js-section">
+<h3>完整 JavaScript 程式碼對照（對應上方全部積木）</h3>
+  <div class="compare-col js-col">
+    <div class="compare-head">完整 JavaScript（cat-jumper.js）</div>
+    <pre class="js-pane"><span class="kw">namespace</span> SpriteKind {
+    <span class="kw">export const</span> Coin = SpriteKind.<span class="fn">create</span>()
+    <span class="kw">export const</span> Flower = SpriteKind.<span class="fn">create</span>()
+    <span class="kw">export const</span> Fireball = SpriteKind.<span class="fn">create</span>()
+}
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Coin, <span class="kw">function</span> (s, o) { info.<span class="fn">changeScoreBy</span>(<span class="num">1</span>); o.<span class="fn">destroy</span>() })
+controller.A.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () {
+    <span class="kw">if</span> (Hops_and_Paw.vy == <span class="num">0</span>) { Hops_and_Paw.vy = <span class="num">-150</span> }
+})
+scene.<span class="fn">onOverlapTile</span>(SpriteKind.Player, assets.tile<span class="str">`tile3`</span>, <span class="kw">function</span> (s, loc) {
+    game.<span class="fn">setGameOverEffect</span>(<span class="kw">false</span>, effects.melt); game.<span class="fn">gameOver</span>(<span class="kw">false</span>)
+})
+scene.<span class="fn">onOverlapTile</span>(SpriteKind.Player, assets.tile<span class="str">`tile2`</span>, <span class="kw">function</span> (s, loc) {
+    current_level += <span class="num">1</span>; <span class="fn">startLevel</span>()
+})
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Flower, <span class="kw">function</span> (s, o) {
+    o.<span class="fn">destroy</span>()
+    bee = sprites.<span class="fn">create</span>(img<span class="str">`...蜜蜂`</span>, SpriteKind.Enemy)
+    bee.<span class="fn">setPosition</span>(Hops_and_Paw.x + <span class="num">80</span>, Hops_and_Paw.y - <span class="num">80</span>)
+    bee.<span class="fn">follow</span>(Hops_and_Paw, <span class="num">50</span>)
+})
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Fireball, <span class="kw">function</span> (s, o) {
+    info.<span class="fn">changeLifeBy</span>(<span class="num">-2</span>); o.<span class="fn">destroy</span>()
+})
+sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Enemy, <span class="kw">function</span> (sprite, otherSprite) {
+    otherSprite.<span class="fn">destroy</span>()
+    <span class="kw">if</span> (Hops_and_Paw.y &lt; otherSprite.y) { info.<span class="fn">changeScoreBy</span>(<span class="num">3</span>) }
+    <span class="kw">else</span> { info.<span class="fn">changeLifeBy</span>(<span class="num">-1</span>) }
+})
+game.<span class="fn">onUpdate</span>(<span class="kw">function</span> () {
+    <span class="cm">// 依 vy 與 x % 2 切換貓咪圖片</span>
+    <span class="kw">if</span> ((Hops_and_Paw.<span class="fn">isHittingTile</span>(CollisionDirection.Left) || Hops_and_Paw.<span class="fn">isHittingTile</span>(CollisionDirection.Right)) &amp;&amp; Hops_and_Paw.vy &gt;= <span class="num">0</span>) {
+        Hops_and_Paw.vy = <span class="num">0</span>; Hops_and_Paw.ay = <span class="num">0</span>
+    } <span class="kw">else</span> { Hops_and_Paw.ay = <span class="num">350</span> }
+    <span class="kw">if</span> (Hops_and_Paw.vx &lt; <span class="num">0</span> || Hops_and_Paw.<span class="fn">isHittingTile</span>(CollisionDirection.Left)) {
+        Hops_and_Paw.image.<span class="fn">flipX</span>(); Hops_and_Paw.<span class="fn">setImage</span>(Hops_and_Paw.image)
+    }
+})</pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 11 ==================== -->
+<h2 id="u11">單元十一：二段跳冒險王 <span class="tag lv4">平台地圖</span> <small>（jumpy-platformer.js）</small></h2>
+<div class="goal"><b>想要：</b>打造 8 關完整動作平台遊戲！包含新手教學對話、二段跳與「完美二段跳」加速、空中按 ↓ 急墜、踩頭擊殺巡邏怪（<code>撞撞怪</code>）、會感應距離追擊的<code>飛行怪</code>、多狀態角色動畫機，以及踩到終點磚加 1 命並解鎖下一關！</div>
+
+<table>
+  <tr><th>中文變數 / 函式 / 種類</th><th>原 JS 名稱</th><th>型態</th><th>用途說明</th></tr>
+  <tr><td><code>撞撞怪</code> / <code>飛行怪</code> / <code>金幣</code> / <code>目標</code></td><td>Bumper / Flier / Coin / Goal</td><td>自訂角色種類</td><td>地面巡邏怪、空中追擊怪、旋轉金幣、目標</td></tr>
+  <tr><td><code>英雄</code> / <code>可二段跳</code> / <code>面向左邊</code></td><td>hero / canDoubleJump / heroFacingLeft</td><td>角色 / 布林</td><td>主角、二段跳權限、角色面向方向</td></tr>
+  <tr><td><code>像素轉公尺</code> / <code>重力</code> / <code>無敵時間</code></td><td>pixelsToMeters / gravity / invincibilityPeriod</td><td>數字</td><td>30 / 294.3 (9.81×30) / 600 ms</td></tr>
+  <tr><td><code>嘗試跳躍</code> / <code>建立敵人</code> / <code>產生金幣</code> / <code>清除場上角色</code></td><td>attemptJump / createEnemies / spawnGoals / clearGame</td><td>函式</td><td>跳躍物理、生成兩種敵人、生成金幣、換關清場</td></tr>
+</table>
+
+<h3>步驟 1：開局初始化、教學對話與關卡切換架構</h3>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-loops">
+        <div class="blk-head">當啟動時</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head"><span class="val var">英雄</span> = 建立角色(種類: 玩家)；<span class="val var">無敵時間</span>=600；<span class="val var">像素轉公尺</span>=30；<span class="val var">重力</span>=9.81×像素轉公尺</div></div>
+          <div class="blk c-scene"><div class="blk-head">設定藍天背景圖片</div></div>
+          <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">初始化所有動畫</span>（英雄跑/待機/蹲/跳、金幣、飛行怪）</div></div>
+          <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">建立玩家</span>(<span class="val var">英雄</span>)：ay=重力、鏡頭跟隨、左右移動 vx=100、z=5、生命=3、分數=0</div></div>
+          <div class="blk c-vars"><div class="blk-head"><span class="val var">總關卡數</span> = <span class="val num">8</span>，<span class="val var">當前關卡</span> = <span class="val num">0</span></div></div>
+          <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">設定關卡地圖</span>(<span class="val var">當前關卡</span>) → <span class="val drop">顯示新手教學</span>（3 頁說明，每頁 +1 分）</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">設定關卡地圖</span>(關卡) &amp; <span class="val drop">初始化關卡</span>(關卡)</div>
+        <div class="blk-body">
+          <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">清除場上角色</span>（銷毀所有撞撞怪、金幣、目標、飛行怪）</div></div>
+          <div class="blk c-scene"><div class="blk-head">依關卡 0~7 載入對應 tilemap (level ~ level_6)</div></div>
+          <div class="blk c-scene"><div class="blk-head">開啟雲朵特效；將 <span class="val var">英雄</span> 放到 <span class="val img-chip">出生磚(tile6)</span> 並擦成空氣</div></div>
+          <div class="blk c-func"><div class="blk-head">呼叫 <span class="val drop">建立敵人</span> → 呼叫 <span class="val drop">產生金幣</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">建立敵人</span> &amp; <span class="val drop">產生金幣</span></div>
+        <div class="blk-body">
+          <div class="blk c-loops"><div class="blk-head">掃描 <span class="val img-chip">撞撞怪磚(tile4)</span> → 生 <span class="val drop">撞撞怪</span>，ay=重力，50% 機率 vx=30~60 或 -60~-30</div></div>
+          <div class="blk c-loops"><div class="blk-head">掃描 <span class="val img-chip">飛行怪磚(tile7)</span> → 生 <span class="val drop">飛行怪</span>，綁定飛行/待機動畫</div></div>
+          <div class="blk c-loops"><div class="blk-head">掃描 <span class="val img-chip">金幣磚(tile5)</span> → 生 <span class="val drop">金幣</span>，綁定並播放旋轉動畫</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-controller">
+        <div class="blk-head">按鍵控制（上鍵 / A 鍵跳躍，下鍵急墜）</div>
+        <div class="blk-body">
+          <div class="blk c-func"><div class="blk-head">上鍵 或 A 鍵按下：呼叫 <span class="val drop">嘗試跳躍</span></div></div>
+          <div class="blk c-logic">
+            <div class="blk-head">下鍵按下：如果 <span class="val hex c-scene">非(英雄撞到底部牆壁)</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-sprites"><div class="blk-head"><span class="val var">英雄</span> vy 改變 <span class="val num">80</span>（空中急墜）</div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>步驟 2：二段跳物理、敵人 AI、動畫狀態機與碰撞過關</h3>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">嘗試跳躍</span></div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-scene">英雄撞到底部牆壁</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-sprites"><div class="blk-head"><span class="val var">英雄</span> vy = <span class="val pill c-math">-4 × 像素轉公尺</span></div></div></div>
+            <div class="blk-mid">否則如果 <span class="val hex c-logic"><span class="val var">可二段跳</span></span> 那麼</div>
+            <div class="blk-body">
+              <div class="blk c-vars"><div class="blk-head"><span class="val var">二段跳速度</span> = <span class="val pill c-math">-3 × 像素轉公尺</span></div></div>
+              <div class="blk c-logic">
+                <div class="blk-head">如果 <span class="val hex c-logic">英雄 vy ≥ -40</span> 那麼（接近頂點：完美二段跳）</div>
+                <div class="blk-body">
+                  <div class="blk c-vars"><div class="blk-head"><span class="val var">二段跳速度</span> = <span class="val pill c-math">-4.5 × 像素轉公尺</span></div></div>
+                  <div class="blk c-sprites"><div class="blk-head"><span class="val var">英雄</span> 拖尾特效 500ms，鏡頭震動 2 (250ms)</div></div>
+                </div>
+                <div class="blk-foot"></div>
+              </div>
+              <div class="blk c-sprites"><div class="blk-head"><span class="val var">英雄</span> vy = <span class="val var">二段跳速度</span>；<span class="val var">可二段跳</span> = <span class="val drop">假</span></div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-sprites">
+        <div class="blk-head">碰撞與終點磚塊事件</div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">碰 <span class="val drop">金幣</span>：拖尾銷毀、y 移 -3、分數 +3、播叮咚</div></div>
+          <div class="blk c-sprites"><div class="blk-head">碰 <span class="val drop">撞撞怪</span>：如果 <span class="val hex c-logic">(角色 vy &gt; 0 且 <span class="val pill c-logic">非</span> <span class="val pill c-scene">角色正撞到底部牆壁</span>) 或 角色.y &lt; 另一個角色.頂部</span> → 灰燼銷毀怪、英雄反彈 <code>vy = -2×像素轉公尺</code>、分數 +1；否則生命 -1、喊"Ow!"；最後暫停 <span class="val var">無敵時間</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">碰 <span class="val drop">飛行怪</span>：生命-1、喊"Ow!"、暫停 1.5×無敵時間</div></div>
+          <div class="blk c-scene"><div class="blk-head">重疊 <span class="val img-chip">終點磚(tile1)</span>：生命+1、關卡+1；若還有下一關則顯示"解鎖下一關"並載入，否則彩帶特效勝利！</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-game">
+        <div class="blk-head">4 個「當遊戲更新時」平行運作</div>
+        <div class="blk-body">
+          <div class="blk c-anim"><div class="blk-head"><b>1. 英雄動畫機：</b>更新 <span class="val var">面向左邊</span>、撞頂部牆則 vy=0、依蹲/跳/跑/待機切換動畫</div></div>
+          <div class="blk c-sprites"><div class="blk-head"><b>2. 飛行怪 AI：</b>對每個飛行怪，若 <code>|飛行怪x - 英雄x| &lt; 60</code> 則朝英雄以速度 25 追擊；否則 <code>vx=0, vy=-20</code> 緩升</div></div>
+          <div class="blk c-vars"><div class="blk-head"><b>3. 二段跳重置：</b>若英雄撞到底部牆壁 → <span class="val var">可二段跳</span> = <span class="val drop">真</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head"><b>4. 撞撞怪巡邏：</b>對每個撞撞怪，撞左牆改 <code>vx = 隨機(30~60)</code>，撞右牆改 <code>vx = 隨機(-60~-30)</code></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why"><b>為什麼「未著地」要寫成 <code>非 &lt;角色 正撞到 底部 牆壁&gt;</code>？</b>MakeCode 沒有直接叫「在空中」的積木，所以要反過來問電腦「是否撞到底部牆壁」，再用 <b>邏輯</b> 分類的 <code>非</code> 反轉！同時 <code>vy &gt; 0</code> 代表正在往下掉，兩個條件合起來就是「從空中踩下去」。<br>把 <code>清除場上角色</code> 獨立成函式並在 <code>設定關卡地圖</code> 最前面呼叫，無論過關、重玩還是跳關，畫面都保證乾淨不會殘留舊怪！</div>
+<div class="try"><b>試試看：</b>把「完美二段跳」的條件 <code>vy ≥ -40</code> 改寬成 <code>-60</code>，或是讓 <code>飛行怪</code> 追擊距離從 <code>60</code> 改成 <code>90</code>！</div>
+<div class="stuck"><b>卡住了？</b>如果角色無法跳起來，檢查地圖地板磚塊有沒有開啟「牆壁」屬性；只有撞到「牆壁」，<code>撞到底部牆壁</code> 才會成立。</div>
+
+<div class="js-section">
+<h3>完整 JavaScript 程式碼對照（對應上方全部積木）</h3>
+  <div class="compare-col js-col">
+    <div class="compare-head">完整 JavaScript（jumpy-platformer.js 核心邏輯）</div>
+    <pre class="js-pane">sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Bumper, <span class="kw">function</span> (sprite, otherSprite) {
+    <span class="kw">if</span> (sprite.vy &gt; <span class="num">0</span> &amp;&amp; !(sprite.<span class="fn">isHittingTile</span>(CollisionDirection.Bottom)) || sprite.y &lt; otherSprite.top) {
+        otherSprite.<span class="fn">destroy</span>(effects.ashes, <span class="num">250</span>)
+        sprite.vy = <span class="num">-2</span> * pixelsToMeters
+        info.<span class="fn">changeScoreBy</span>(<span class="num">1</span>); music.powerUp.<span class="fn">play</span>()
+    } <span class="kw">else</span> {
+        info.<span class="fn">changeLifeBy</span>(<span class="num">-1</span>); sprite.<span class="fn">say</span>(<span class="str">"Ow!"</span>, invincibilityPeriod); music.powerDown.<span class="fn">play</span>()
+    }
+    <span class="fn">pause</span>(invincibilityPeriod)
+})
+<span class="kw">function</span> <span class="fn">attemptJump</span> () {
+    <span class="kw">if</span> (hero.<span class="fn">isHittingTile</span>(CollisionDirection.Bottom)) {
+        hero.vy = <span class="num">-4</span> * pixelsToMeters
+    } <span class="kw">else if</span> (canDoubleJump) {
+        doubleJumpSpeed = <span class="num">-3</span> * pixelsToMeters
+        <span class="kw">if</span> (hero.vy &gt;= <span class="num">-40</span>) {
+            doubleJumpSpeed = <span class="num">-4.5</span> * pixelsToMeters
+            hero.<span class="fn">startEffect</span>(effects.trail, <span class="num">500</span>)
+            scene.<span class="fn">cameraShake</span>(<span class="num">2</span>, <span class="num">250</span>)
+        }
+        hero.vy = doubleJumpSpeed; canDoubleJump = <span class="kw">false</span>
+    }
+}
+controller.up.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () { <span class="fn">attemptJump</span>() })
+controller.A.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () { <span class="fn">attemptJump</span>() })
+controller.down.<span class="fn">onEvent</span>(ControllerButtonEvent.Pressed, <span class="kw">function</span> () {
+    <span class="kw">if</span> (!(hero.<span class="fn">isHittingTile</span>(CollisionDirection.Bottom))) { hero.vy += <span class="num">80</span> }
+})
+scene.<span class="fn">onOverlapTile</span>(SpriteKind.Player, assets.tile<span class="str">`tile1`</span>, <span class="kw">function</span> (sprite, location) {
+    info.<span class="fn">changeLifeBy</span>(<span class="num">1</span>); currentLevel += <span class="num">1</span>
+    <span class="kw">if</span> (<span class="fn">hasNextLevel</span>()) { game.<span class="fn">splash</span>(<span class="str">"Next level unlocked!"</span>); <span class="fn">setLevelTileMap</span>(currentLevel) }
+    <span class="kw">else</span> { game.<span class="fn">setGameOverEffect</span>(<span class="kw">true</span>, effects.confetti); game.<span class="fn">gameOver</span>(<span class="kw">true</span>) }
+})
+game.<span class="fn">onUpdate</span>(<span class="kw">function</span> () {
+    <span class="kw">for</span> (<span class="kw">let</span> value8 <span class="kw">of</span> sprites.<span class="fn">allOfKind</span>(SpriteKind.Flier)) {
+        <span class="kw">if</span> (Math.<span class="fn">abs</span>(value8.x - hero.x) &lt; <span class="num">60</span>) {
+            value8.vx = value8.x - hero.x &lt; <span class="num">-5</span> ? <span class="num">25</span> : (value8.x - hero.x &gt; <span class="num">5</span> ? <span class="num">-25</span> : <span class="num">0</span>)
+            value8.vy = value8.y - hero.y &lt; <span class="num">-5</span> ? <span class="num">25</span> : (value8.y - hero.y &gt; <span class="num">5</span> ? <span class="num">-25</span> : <span class="num">0</span>)
+        } <span class="kw">else</span> { value8.vy = <span class="num">-20</span>; value8.vx = <span class="num">0</span> }
+    }
+})
+game.<span class="fn">onUpdate</span>(<span class="kw">function</span> () {
+    <span class="kw">if</span> (hero.<span class="fn">isHittingTile</span>(CollisionDirection.Bottom)) { canDoubleJump = <span class="kw">true</span> }
+})
+game.<span class="fn">onUpdate</span>(<span class="kw">function</span> () {
+    <span class="kw">for</span> (<span class="kw">let</span> value9 <span class="kw">of</span> sprites.<span class="fn">allOfKind</span>(SpriteKind.Bumper)) {
+        <span class="kw">if</span> (value9.<span class="fn">isHittingTile</span>(CollisionDirection.Left)) { value9.vx = Math.<span class="fn">randomRange</span>(<span class="num">30</span>, <span class="num">60</span>) }
+        <span class="kw">else if</span> (value9.<span class="fn">isHittingTile</span>(CollisionDirection.Right)) { value9.vx = Math.<span class="fn">randomRange</span>(<span class="num">-60</span>, <span class="num">-30</span>) }
+    }
+})</pre>
+  </div>
+</div>
+
+<!-- ==================== 單元 12：融合創作篇 ==================== -->
+<h2 id="u12">單元十二：遊戲大融合 — 萬用函式字典與完整藍圖！ <span class="tag mix">融合創作</span></h2>
+<div class="goal"><b>想要：</b>像《迷宮教學講義》一樣，把每個功能都包成獨立的「函式積木包」！以後你想做任何新遊戲，只要看「想要做什麼」，就能直接把對應的函式拖進 <code>當啟動時</code> 組合起來！</div>
+
+<h3>0. 萬用函式積木大字典（想要什麼功能 → 就拿哪個函式）</h3>
+<table>
+  <tr><th>你想要的功能</th><th>對應函式積木</th><th>來源靈感</th><th>功能說明</th></tr>
+  <tr><td>生出可四向走的主角</td><td><code>產生四向主角()</code></td><td>單元 1 / 3 / 4</td><td>建角色、停留在畫面內、四向移動、設定生命值</td></tr>
+  <tr><td>生出可二段跳的主角</td><td><code>產生平台主角()</code></td><td>單元 10 / 11</td><td>建角色、開重力 <code>ay</code>、左右移動 <code>vy=0</code>、鏡頭跟隨</td></tr>
+  <tr><td>生出可飛行/拍翅主角</td><td><code>產生飛行主角()</code></td><td>單元 7 / 8</td><td>建角色、開重力、設高圖層 <code>z=100</code>、開噴火/拍翅</td></tr>
+  <tr><td>按 A 鍵射擊（支援方向）</td><td><code>發射子彈(方向X, 方向Y)</code></td><td>單元 4 / 迷宮</td><td>從主角位置發射指定方向的雷射或子彈＋特效</td></tr>
+  <tr><td>從畫面側邊隨機生怪</td><td><code>從側邊生怪(速度)</code></td><td>單元 1 / 4 / 9</td><td>從陣列隨機抽圖，依正負速度決定從左或右出現</td></tr>
+  <tr><td>在地圖上隨機生道具</td><td><code>隨機生道具(高分機率)</code></td><td>單元 2 / 3</td><td>依百分比機率決定生成高分美食、普通食物或毒藥</td></tr>
+  <tr><td>掃描地圖磚塊生金幣/怪</td><td><code>掃描磚塊生物件()</code></td><td>單元 10 / 11</td><td>找特定磚塊生出角色，並把原磚塊擦成空氣</td></tr>
+  <tr><td>踩頭擊殺或反彈敵人</td><td><code>處理踩頭碰撞(主角, 敵人)</code></td><td>單元 10 / 11</td><td>判斷 <code>主角.y &lt; 敵人.y</code>，成立加分反彈，否則扣命</td></tr>
+  <tr><td>受傷後短暫無敵不秒殺</td><td><code>觸發無敵保護(毫秒)</code></td><td>單元 11 / 13</td><td>開啟 <code>幽靈</code> 並提示「無敵中」，時間到自動關閉</td></tr>
+  <tr><td>切換關卡與清空舊角色</td><td><code>清除場上角色()</code> → <code>開始關卡()</code></td><td>單元 2 / 10 / 11</td><td>先銷毀舊怪與舊金幣，再載入新地圖與倒數計時</td></tr>
+  <tr><td>記憶序列出題與播音</td><td><code>播放記憶序列()</code></td><td>單元 6</td><td>依陣列順序顯示圖示並播音，播完才把控制權交給玩家</td></tr>
+  <tr><td>多層次視差背景（太陽/山/雲）</td><td><code>建立視差背景()</code></td><td>單元 8 / 9</td><td>用 <code>z</code> 圖層(-20/-15/-10)＋<code>幽靈</code>打造立體遠景</td></tr>
+</table>
+
+<h4>組裝示範：<code>當啟動時</code> 只要 4 塊函式積木就開局！</h4>
+<div class="block-canvas">
+  <div class="blk hat c-loops">
+    <div class="blk-head">當啟動時（樂高式組裝開局）</div>
+    <div class="blk-body">
+      <div class="blk c-func"><div class="blk-head">呼叫函式 <span class="val drop">建立視差背景</span></div></div>
+      <div class="blk c-func"><div class="blk-head">呼叫函式 <span class="val drop">產生平台主角</span></div></div>
+      <div class="blk c-func"><div class="blk-head">呼叫函式 <span class="val drop">清除場上角色</span></div></div>
+      <div class="blk c-func"><div class="blk-head">呼叫函式 <span class="val drop">掃描磚塊生物件</span></div></div>
+    </div>
+    <div class="blk-foot"></div>
+  </div>
+</div>
+
+<h4>① 主角誕生組（3 種移動手感任選一種）</h4>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">產生四向主角</span></div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">主角</span> = <span class="val pill c-sprites">建立角色 <span class="val img-chip">主角圖</span> 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-controller"><div class="blk-head">用方向鍵控制 <span class="val var">主角</span> vx=<span class="val num">100</span> vy=<span class="val num">100</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">主角</span> <span class="val drop">停留在畫面內</span> 為 <span class="val drop">開啟</span></div></div>
+          <div class="blk c-info"><div class="blk-head">設定生命值為 <span class="val num">3</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">產生平台主角</span></div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">主角</span> = <span class="val pill c-sprites">建立角色 <span class="val img-chip">主角圖</span> 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">主角</span> ay = <span class="val num">300</span>（重力），圖層 z = <span class="val num">5</span></div></div>
+          <div class="blk c-controller"><div class="blk-head">用方向鍵控制 <span class="val var">主角</span> vx=<span class="val num">100</span> vy=<span class="val num">0</span></div></div>
+          <div class="blk c-scene"><div class="blk-head">鏡頭跟隨 <span class="val var">主角</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">產生飛行主角</span></div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">主角</span> = <span class="val pill c-sprites">建立角色 <span class="val img-chip">飛行圖</span> 種類 <span class="val drop">玩家</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">主角</span> ay = <span class="val num">35</span>，z = <span class="val num">100</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">主角</span> <span class="val drop">停留在畫面內</span> 為 <span class="val drop">開啟</span></div></div>
+          <div class="blk c-info"><div class="blk-head">設定生命值為 <span class="val num">3</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h4>② 攻擊、生怪與道具組（4 個常用動作包）</h4>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">發射子彈</span> (參數：<span class="val var">方向X</span>, <span class="val var">方向Y</span>)</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">子彈</span> = <span class="val pill c-sprites">從 <span class="val var">主角</span> 發射 <span class="val img-chip">雷射</span> vx=<span class="val var">方向X</span> vy=<span class="val var">方向Y</span></span></div></div>
+          <div class="blk c-sprites"><div class="blk-head"><span class="val var">子彈</span> 開始特效 <span class="val drop">酷炫放射</span> 持續 <span class="val num">100</span> ms</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">從側邊生怪</span> (參數：<span class="val var">速度</span>)</div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">敵人</span> = <span class="val pill c-sprites">從側邊發射 <span class="val pill c-arrays">怪物陣列[隨機]</span> vx=<span class="val var">速度</span> vy=0</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">敵人</span> 種類為 <span class="val drop">敵人</span>，y = <span class="val pill c-math">隨機 15~105</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">隨機生道具</span> (參數：<span class="val var">高分機率</span>)</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-math"><span class="val var">高分機率</span> % 機率</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-vars"><div class="blk-head">變數 <span class="val var">道具</span> = 建立 <span class="val img-chip">塔可</span> 種類 <span class="val drop">高分食物</span></div></div></div>
+            <div class="blk-mid">否則</div>
+            <div class="blk-body"><div class="blk c-vars"><div class="blk-head">變數 <span class="val var">道具</span> = 建立 <span class="val img-chip">草莓</span> 種類 <span class="val drop">食物</span></div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">道具</span> 隨機位置 (x: 15~145, y: 15~105)</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">掃描磚塊生物件</span></div>
+        <div class="blk-body">
+          <div class="blk c-loops">
+            <div class="blk-head">對於每個 <span class="val var">位置</span> 在所有 <span class="val img-chip">金幣磚</span> 中</div>
+            <div class="blk-body">
+              <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">金幣</span> = 建立 <span class="val img-chip">金幣圖</span> 種類 <span class="val drop">金幣</span></div></div>
+              <div class="blk c-scene"><div class="blk-head">放置 <span class="val var">金幣</span> 於 <span class="val var">位置</span>，並將該磚擦成 <span class="val img-chip">空氣磚</span></div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h4>③ 戰鬥、無敵與換關組（3 個防呆必備包）</h4>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">處理踩頭碰撞</span> (參數：<span class="val var">玩家</span>, <span class="val var">怪物</span>)</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">玩家</span>.y &lt; <span class="val var">怪物</span>.y</span> 那麼</div>
+            <div class="blk-body">
+              <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">怪物</span> 特效 <span class="val drop">灰燼</span>；<span class="val var">玩家</span> vy = <span class="val num">-80</span></div></div>
+              <div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">3</span></div></div>
+            </div>
+            <div class="blk-mid">否則</div>
+            <div class="blk-body">
+              <div class="blk c-info"><div class="blk-head">生命值改變 <span class="val num">-1</span></div></div>
+              <div class="blk c-func"><div class="blk-head">呼叫函式 <span class="val drop">觸發無敵保護</span> (<span class="val num">1000</span>)</div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">觸發無敵保護</span> (參數：<span class="val var">毫秒</span>)</div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">主角</span> <span class="val drop">幽靈</span> 為 <span class="val drop">開啟</span>，說話 <span class="val str">"無敵!"</span></div></div>
+          <div class="blk c-loops"><div class="blk-head">暫停 <span class="val var">毫秒</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">主角</span> <span class="val drop">幽靈</span> 為 <span class="val drop">關閉</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">清除場上角色</span></div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">銷毀所有 <span class="val drop">敵人</span>、<span class="val drop">金幣</span>、<span class="val drop">食物</span>、<span class="val drop">投射物</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h4>④ 視差背景與記憶序列組（2 個進階氛圍／解謎包）</h4>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">建立視差背景</span></div>
+        <div class="blk-body">
+          <div class="blk c-scene"><div class="blk-head">設定背景顏色為 <span class="val num">9</span>（天空藍）</div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">太陽</span> = 建立 <span class="val img-chip">太陽圖</span> 種類 <span class="val drop">背景層</span></div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">太陽</span> z = <span class="val num">-20</span>、<span class="val drop">幽靈</span> 開啟、貼齊底部</div></div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">白雲</span> = 從側邊發射 <span class="val img-chip">雲圖</span> vx=<span class="val num">-10</span> vy=0</div></div>
+          <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">白雲</span> z = <span class="val num">-10</span>、<span class="val drop">幽靈</span> 開啟、y = <span class="val pill c-math">隨機 10~60</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="blk hat c-func">
+        <div class="blk-head">函式 <span class="val drop">播放記憶序列</span></div>
+        <div class="blk-body">
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">輪到玩家</span> = <span class="val drop">假</span></div></div>
+          <div class="blk c-loops">
+            <div class="blk-head">對於每個 <span class="val var">編號</span> 在 <span class="val var">密碼序列</span> 中</div>
+            <div class="blk-body">
+              <div class="blk c-sprites"><div class="blk-head">顯示 <span class="val pill c-arrays">圖片清單[編號]</span>，播放 <span class="val pill c-arrays">音效清單[編號]</span></div></div>
+              <div class="blk c-loops"><div class="blk-head">暫停 <span class="val num">300</span> ms</div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+          <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">目前索引</span> = <span class="val num">0</span>，<span class="val var">輪到玩家</span> = <span class="val drop">真</span></div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>1. 11 款遊戲的「積木零件庫」總整理</h3>
+<table>
+  <tr><th>積木模組類型</th><th>來源單元</th><th>核心積木寫法</th></tr>
+  <tr><td><b>移動與物理</b></td><td>單元 1 / 5 / 7 / 8 / 11</td><td>四向移動 / 只左右(vy=0) / 拍翅(vy=-100) / 噴火浮力(ay=-50 限速) / 平台二段跳</td></tr>
+  <tr><td><b>攻擊與反擊</b></td><td>單元 4 / 10 / 11</td><td>按 A 從角色發射雷射 / 踩頭判定 (<code>主角.y &lt; 敵人.y</code> 或 <code>vy &gt; 0</code>)</td></tr>
+  <tr><td><b>道具與風險</b></td><td>單元 3 / 5</td><td>20% 塔可(+10分) vs 毒藥(-1命+15分) / 藍球反彈分裂紅球</td></tr>
+  <tr><td><b>過關與題目</b></td><td>單元 2 / 6 / 10 / 11</td><td>限時吃光計數升級 / 陣列密碼序列記憶 / 多關卡磚塊地圖掃描</td></tr>
+  <tr><td><b>視覺與視差</b></td><td>單元 4 / 7 / 8 / 9</td><td>星空、暴風雪、太陽+遠山+雲朵 z 軸圖層、雙連樹叢背景</td></tr>
+</table>
+
+<h3>2. 融合實作藍圖 A：《太空接球大作戰》（單元 4 ＋ 單元 5 ＋ 單元 3）</h3>
+<div class="fusion-card">
+  <h3>玩法說明</h3>
+  <p>紅色飛船在底部左右移動（<code>單元 5</code> 籃子控制），天上掉落隕石與塔可（<code>單元 4</code> 隕石陣列 ＋ <code>單元 3</code> 機率道具）。按 A 鍵發射雷射打爆隕石會「分裂」出加分紅球（<code>單元 5</code> 彈跳球）；漏接隕石或紅球掉到地板磚塊就扣 1 條命！</p>
+  <div class="block-canvas">
+    <div class="block-row">
+      <div class="stack">
+        <div class="blk hat c-loops">
+          <div class="blk-head">當啟動時</div>
+          <div class="blk-body">
+            <div class="blk c-scene"><div class="blk-head">開啟 <span class="val drop">星空</span> 特效，設定底部有地板磚的地圖</div></div>
+            <div class="blk c-vars"><div class="blk-head"><span class="val var">飛船</span> = 建立角色(玩家)，底部=105，控制 vx=140 vy=0</div></div>
+            <div class="blk c-info"><div class="blk-head">生命值 = 3，分數 = 0</div></div>
+          </div>
+          <div class="blk-foot"></div>
+        </div>
+        <div class="blk hat c-controller">
+          <div class="blk-head">當 <span class="val drop">A</span> 按鈕按下時</div>
+          <div class="blk-body">
+            <div class="blk c-sprites"><div class="blk-head">從 <span class="val var">飛船</span> 發射 <span class="val img-chip">綠色雷射</span> vx=0 vy=-140</div></div>
+          </div>
+          <div class="blk-foot"></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="blk hat c-sprites">
+          <div class="blk-head">當 <span class="val drop">投射物(雷射)</span> 碰到 <span class="val drop">敵人(隕石)</span> 時</div>
+          <div class="blk-body">
+            <div class="blk c-sprites"><div class="blk-head">銷毀雷射與隕石</div></div>
+            <div class="blk c-vars"><div class="blk-head"><span class="val var">得分球</span> = 建立 <span class="val img-chip">紅球</span> (種類: <span class="val drop">食物</span>)，位置=隕石位置</div></div>
+            <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">得分球</span> vx=<span class="val pill c-math">隨機 -40~40</span>，vy=-30，ay=30，開啟撞牆反彈</div></div>
+          </div>
+          <div class="blk-foot"></div>
+        </div>
+        <div class="blk hat c-scene">
+          <div class="blk-head">當 <span class="val drop">敵人 / 食物</span> 撞到地板磚時</div>
+          <div class="blk-body">
+            <div class="blk c-info"><div class="blk-head">生命值改變 <span class="val num">-1</span>，銷毀該角色</div></div>
+          </div>
+          <div class="blk-foot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>3. 融合實作藍圖 B：《熱氣球平台大冒險》（單元 11 ＋ 單元 8 ＋ 單元 2）</h3>
+<div class="fusion-card">
+  <h3>玩法說明</h3>
+  <p>主角在平台地圖上冒險（<code>單元 11</code>），必須在 15 秒內吃光所有櫻桃（<code>單元 2</code>）才能開啟下一關！場上有「氣球道具」，吃到後 <code>飛行模式</code> 會開啟 5 秒，按住 A 鍵就能像熱氣球一樣往上飛（<code>單元 8</code>）去吃高空櫻桃！</p>
+  <div class="block-canvas">
+    <div class="block-row">
+      <div class="stack">
+        <div class="blk hat c-sprites">
+          <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">氣球道具</span> 時</div>
+          <div class="blk-body">
+            <div class="blk c-sprites"><div class="blk-head">銷毀氣球道具</div></div>
+            <div class="blk c-vars"><div class="blk-head"><span class="val var">飛行模式</span> = <span class="val drop">真</span>，<span class="val var">英雄</span> 開啟噴火特效</div></div>
+            <div class="blk c-loops"><div class="blk-head">暫停 <span class="val num">5000</span> ms</div></div>
+            <div class="blk c-vars"><div class="blk-head"><span class="val var">飛行模式</span> = <span class="val drop">假</span>，<span class="val var">英雄</span> ay = <span class="val var">重力</span>，清除粒子</div></div>
+          </div>
+          <div class="blk-foot"></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="blk hat c-controller">
+          <div class="blk-head">當 <span class="val drop">A</span> 按鈕 <span class="val drop">按下</span> / <span class="val drop">放開</span> 時</div>
+          <div class="blk-body">
+            <div class="blk c-logic">
+              <div class="blk-head">按下：如果 <span class="val hex c-logic"><span class="val var">飛行模式</span> = <span class="val drop">真</span></span> 那麼設 ay=-50；否則呼叫 <span class="val drop">嘗試跳躍</span></div>
+              <div class="blk-mid">放開：如果 <span class="val hex c-logic"><span class="val var">飛行模式</span> = <span class="val drop">真</span></span> 那麼設 ay=50</div>
+            </div>
+          </div>
+          <div class="blk-foot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>4. 進階融合點子（自由挑戰）</h3>
+<ul>
+  <li><b>《記憶迷宮守護者》（單元 6 ＋ 單元 10 ＋ 迷宮）：</b>進入迷宮後先顯示 3 個水果的記憶序列，玩家要閃避追蹤蜜蜂與上下噴發的火球，依正確順序去碰場上水果才能打開粉紅色的門！</li>
+  <li><b>《小兔飛天跑酷》（單元 9 ＋ 單元 7 ＋ 單元 4）：</b>地面跑酷按 A 跳仙人掌，按 B 切換「鴨子拍翅模式」穿越高低樹幹縫隙，同時按上鍵發射胡蘿蔔子彈打掉空中的飛鳥！</li>
+</ul>
+
+<div class="stuck">
+  <b>融合遊戲防呆 4 原則：</b>
+  <ol>
+    <li><b>按鍵分流：</b>兩套玩法都用 A 鍵時，改用「A 鍵 / B 鍵」或用布林變數 <code>飛行模式</code> 做 <code>如果…否則…</code> 分流。</li>
+    <li><b>變數重新命名：</b>把兩邊共用的 <code>projectile</code>、<code>mySprite</code> 依用途改成中文（如 <code>雷射</code>、<code>隕石</code>、<code>得分球</code>），避免互相蓋掉。</li>
+    <li><b>物理模式切換：</b>從「四向移動」切到「重力跳躍」時，記得同時重設 <code>ay</code> 與 <code>用方向鍵控制</code> 的 <code>vy</code>。</li>
+    <li><b>換關清場：</b>只要用到多關卡地圖，<code>開始關卡</code> 的第一件事永遠是呼叫 <code>清除場上角色</code>！</li>
+  </ol>
+</div>
+
+<!-- ==================== 單元 13：遊戲設計黃金工坊 ==================== -->
+<h2 id="u13">單元十三：遊戲設計黃金工坊 — 讓遊戲變好玩的 8 大高手技巧 <span class="tag mix">設計心法</span></h2>
+<div class="goal"><b>想要：</b>把「能動的程式」升級成「讓人玩到停不下來的遊戲」！以下 8 個專業遊戲設計技巧，全部都可以直接用 MakeCode 積木做出來。</div>
+
+<h3>技巧 1：打擊感與「遊戲汁液（Game Feel / Juice）」</h3>
+<p>同樣是子彈打中敵人，為什麼有些遊戲玩起來特別爽？秘密就在<b>「畫面震動 ＋ 粒子特效 ＋ 音效反饋」三件套</b>！</p>
+<div class="block-canvas">
+  <div class="blk hat c-sprites">
+    <div class="blk-head">當 <span class="val drop">投射物</span> 碰到 <span class="val drop">敵人</span> 時（爽快打擊感三件套）</div>
+    <div class="blk-body">
+      <div class="blk c-scene"><div class="blk-head">鏡頭震動 強度 <span class="val num">2</span> 持續 <span class="val num">100</span> ms（微震動就有打擊感）</div></div>
+      <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">敵人</span> 特效 <span class="val drop">火焰</span> 持續 <span class="val num">200</span> ms</div></div>
+      <div class="blk c-music"><div class="blk-head">播放音效 <span class="val drop">爆炸 (smallCrash)</span></div></div>
+      <div class="blk c-info"><div class="blk-head">分數改變 <span class="val num">1</span></div></div>
+    </div>
+    <div class="blk-foot"></div>
+  </div>
+</div>
+
+<h3>技巧 2：無敵時間（i-frames）與閃爍提示（告別「秒殺 Bug」）</h3>
+<p>新手最常遇到「撞到怪物一瞬間，3 條命直接扣光」！除了銷毀怪物之外，更專業的做法是給主角加上<b>無敵時間</b>：撞到後立刻開啟 <code>幽靈 (Ghost)</code>（暫時不會再被撞），並讓主角說話或閃爍，1 秒後再關掉幽靈。</p>
+<div class="block-canvas">
+  <div class="blk hat c-sprites">
+    <div class="blk-head">當 <span class="val drop">玩家</span> 碰到 <span class="val drop">敵人</span> 時（無敵時間保護）</div>
+    <div class="blk-body">
+      <div class="blk c-info"><div class="blk-head">生命值改變 <span class="val num">-1</span></div></div>
+      <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">主角</span> <span class="val drop">幽靈 (Ghost)</span> 為 <span class="val drop">開啟</span></div></div>
+      <div class="blk c-sprites"><div class="blk-head"><span class="val var">主角</span> 說話 <span class="val str">"無敵中!"</span> 持續 <span class="val num">1000</span> ms</div></div>
+      <div class="blk c-loops"><div class="blk-head">暫停 <span class="val num">1000</span> ms</div></div>
+      <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">主角</span> <span class="val drop">幽靈 (Ghost)</span> 為 <span class="val drop">關閉</span></div></div>
+    </div>
+    <div class="blk-foot"></div>
+  </div>
+</div>
+
+<h3>技巧 3：動態難度曲線（Dynamic Difficulty）</h3>
+<p>一開始太難會勸退新手，一直不變又會無聊！用 <code>分數</code> 或 <code>關卡</code> 來算敵人速度，就能讓遊戲「越玩越刺激」，同時記得用 <code>取較小值 / 取較大值</code> 設好安全上限，才不會快到變成不可能的任務。</p>
+<div class="block-canvas">
+  <div class="blk hat c-game">
+    <div class="blk-head">每隔 <span class="val num">1000</span> 毫秒生成敵人（隨分數加速，但最快不超過 150）</div>
+    <div class="blk-body">
+      <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">敵人速度</span> 設為 <span class="val pill c-math">取較小值 <span class="val num">150</span> 與 (<span class="val num">40</span> + 分數 × <span class="val num">2</span>)</span></div></div>
+      <div class="blk c-sprites"><div class="blk-head">從側邊發射 <span class="val img-chip">隕石</span> vx=<span class="val num">0</span> vy=<span class="val var">敵人速度</span>，種類=<span class="val drop">敵人</span></div></div>
+    </div>
+    <div class="blk-foot"></div>
+  </div>
+</div>
+
+<h3>技巧 4：土狼時間（Coyote Time）— 讓平台跳躍手感變神級！</h3>
+<p>在《跳跳貓咪》或《二段跳冒險王》裡，玩家常常「剛踏出平台邊緣 0.05 秒才按跳」，結果因為已經沒踩到地板而跳不起來，覺得操作不靈敏。解決辦法叫<b>土狼時間</b>：只要在地上就把 <code>土狼計時</code> 設為 <code>5</code>，離地後每幀減 <code>1</code>；只要 <code>土狼計時 &gt; 0</code> 就還准你起跳！</p>
+<div class="block-canvas">
+  <div class="block-row">
+    <div class="stack">
+      <div class="blk hat c-game">
+        <div class="blk-head">當遊戲更新時（土狼計時器）</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-scene">主角正撞到底部牆壁</span> 那麼</div>
+            <div class="blk-body"><div class="blk c-vars"><div class="blk-head">變數 <span class="val var">土狼計時</span> 設為 <span class="val num">5</span></div></div></div>
+            <div class="blk-mid">否則</div>
+            <div class="blk-body"><div class="blk c-vars"><div class="blk-head">變數 <span class="val var">土狼計時</span> 改變 <span class="val num">-1</span></div></div></div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="blk hat c-controller">
+        <div class="blk-head">當 <span class="val drop">A</span> 按鈕按下時</div>
+        <div class="blk-body">
+          <div class="blk c-logic">
+            <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">土狼計時</span> &gt; <span class="val num">0</span></span> 那麼</div>
+            <div class="blk-body">
+              <div class="blk c-sprites"><div class="blk-head">設定 <span class="val var">主角</span> vy = <span class="val num">-150</span></div></div>
+              <div class="blk c-vars"><div class="blk-head">變數 <span class="val var">土狼計時</span> 設為 <span class="val num">0</span>（避免空中連跳）</div></div>
+            </div>
+            <div class="blk-foot"></div>
+          </div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>技巧 5：狀態機（State Machine）鎖住流程</h3>
+<p>當遊戲有「標題說明」、「遊玩中」、「過關動畫」時，用一個文字變數 <code>遊戲狀態</code>（例如 <code>"遊玩中"</code> 或 <code>"等待"</code>）包住按鍵與生成邏輯，就能防止玩家在看對話框時就莫名其妙被怪物撞死。</p>
+
+<h3>技巧 6：魔王戰（Boss Fight）與「二階段狂暴」</h3>
+<p>想讓關底 BOSS 打 10 下才倒，而且血量剩一半時會「狂暴變身」？只要用一個 <code>BOSS血量</code> 變數搭配條件判斷就搞定！</p>
+<div class="block-canvas">
+  <div class="blk hat c-sprites">
+    <div class="blk-head">當 <span class="val drop">雷射</span> 碰到 <span class="val drop">BOSS</span> 時</div>
+    <div class="blk-body">
+      <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">雷射</span>；<span class="val var">BOSS血量</span> 改變 <span class="val num">-1</span></div></div>
+      <div class="blk c-logic">
+        <div class="blk-head">如果 <span class="val hex c-logic"><span class="val var">BOSS血量</span> ≤ <span class="val num">0</span></span> 那麼</div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head">銷毀 <span class="val var">BOSS</span> 特效 <span class="val drop">五彩紙屑</span>；分數 +50</div></div>
+          <div class="blk c-game"><div class="blk-head">遊戲結束 <span class="val drop">勝利</span></div></div>
+        </div>
+        <div class="blk-mid">否則如果 <span class="val hex c-logic"><span class="val var">BOSS血量</span> ≤ <span class="val num">5</span></span> 那麼（二階段狂暴！）</div>
+        <div class="blk-body">
+          <div class="blk c-sprites"><div class="blk-head"><span class="val var">BOSS</span> 說話 <span class="val str">"我生氣了!"</span> 500ms；開啟火焰特效；移動速度加倍</div></div>
+        </div>
+        <div class="blk-foot"></div>
+      </div>
+    </div>
+    <div class="blk-foot"></div>
+  </div>
+</div>
+
+<h3>技巧 7：物件數量上限（Spawning Cap）防卡頓</h3>
+<p>如果生成怪物的速度比玩家打怪還快，畫面會擠滿幾百隻怪物導致模擬器變慢。生成前加上一行檢查：<code>如果 (所有 敵人 陣列長度 &lt; 10) 那麼才生成</code>，就能保證畫面永遠流暢不當機！</p>
+
+<h3>技巧 8：視覺與音效引導（Signposting）</h3>
+<ul>
+  <li><b>不用長篇大論也能教玩家：</b>像單元 2 在開局讓主角 <code>說話("第 1 關", 1000)</code>、單元 8 貼地時 <code>說話("拉高!")</code>，這就是最直覺的「情境式引導」。</li>
+  <li><b>正負音效對比：</b>好事件（吃金幣、過關）永遠配高音清脆音效（<code>baDing</code> / <code>jumpUp</code>）；壞事件（扣血、答錯）配低沉音效（<code>powerDown</code>），玩家閉著眼睛都知道發生什麼事。</li>
+</ul>
+
+<!-- ==================== 單元 14：收尾與測試清單 ==================== -->
+<h2 id="u14">單元十四：收尾 — 測試清單、分享與創作工作表</h2>
+<div class="goal"><b>想要：</b>在把作品給同學或朋友玩之前，用專業的測試清單檢查一遍，並用創作工作表規劃你的下一款融合遊戲！</div>
+
+<h3>1. 上線前必查 6 項測試清單</h3>
+<ul>
+  <li><b>開局狀態正常：</b>按重新開始後，分數是不是歸 0、生命值是不是重設、主角有沒有出現在正確位置？</li>
+  <li><b>操作手感流暢：</b>方向鍵、A 鍵跳躍/射擊、B 鍵切換模式都能即時反應，不會卡在牆裡或飛出螢幕？</li>
+  <li><b>計分與扣命正確：</b>吃到食物只加 1 次分、撞到敵人不會瞬間扣光 3 條命（有銷毀敵人、開啟幽靈或無敵暫停）？</li>
+  <li><b>換關清場乾淨：</b>進入下一關時，上一關的敵人、金幣、子彈有沒有全部清除？</li>
+  <li><b>結局畫面完整：</b>生命值歸 0、倒數結束或走到終點時，會正確跳出「遊戲勝利」或「遊戲結束」畫面？</li>
+  <li><b>音效與特效適中：</b>音效不會吵到破音，粒子特效時間設定合理（100~500 ms）？</li>
+</ul>
+
+<h3>2. 分享你的作品</h3>
+<p>在 MakeCode Arcade 右上角按「<b>分享 (Share)</b>」→「<b>發布專案 (Publish project)</b>」，就會產生一組專屬網址與 QR Code，任何人用手機或電腦點開就能直接玩你的遊戲，還能按「編輯程式碼」看你的中文積木！</p>
+
+<h3>3. 我的融合遊戲設計工作表（動手填填看）</h3>
+<table>
+  <tr><th style="width:28%">設計問題</th><th>我的選擇（參考單元 1~11 零件）</th></tr>
+  <tr><td><b>1. 遊戲名稱與主題</b></td><td>例如：《太空接球大作戰》／《熱氣球平台大冒險》</td></tr>
+  <tr><td><b>2. 主角怎麼移動？</b></td><td>□ 四向移動（單元1） □ 只左右（單元5） □ 拍翅/浮力（單元7/8） □ 平台二段跳（單元11）</td></tr>
+  <tr><td><b>3. 按 A / B 鍵做什麼？</b></td><td>A 鍵：＿＿＿＿＿＿＿＿＿＿　　B 鍵：＿＿＿＿＿＿＿＿＿＿</td></tr>
+  <tr><td><b>4. 怎麼得分與扣命？</b></td><td>得分條件：＿＿＿＿＿＿＿＿　　扣命條件：＿＿＿＿＿＿＿＿</td></tr>
+  <tr><td><b>5. 怎麼過關或結束？</b></td><td>□ 吃光升級（單元2） □ 記憶序列（單元6） □ 踩終點磚（單元10/11） □ 撐越久越高分（單元8/9）</td></tr>
+</table>
+
+</div>
+<a class="back-top" href="#top">↑ 回目錄</a>
+</body>
+</html>
