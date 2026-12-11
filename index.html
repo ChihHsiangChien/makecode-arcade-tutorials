@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MakeCode Arcade 遊戲設計講義總覽</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    background: #f4f7fb;
+    color: #1e293b;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 36px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 8px; color: #0f172a; }
+  .sub { color: #475569; margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card h2 { font-size: 18px; margin: 0 0 8px; color: #1d4ed8; }
+  .card p { font-size: 14px; color: #475569; margin: 0 0 14px; }
+  .btn {
+    display: inline-block;
+    background: #2563eb;
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-right: 8px;
+    margin-top: 4px;
+  }
+  .btn:hover { background: #1d4ed8; }
+  .btn.sec { background: #0f766e; }
+  .btn.sec:hover { background: #115e59; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MakeCode Arcade 遊戲設計講義總覽</h1>
+  <p class="sub">點擊下方按鈕即可直接線上閱讀中文積木圖解、演算法拆解、狀態機與 JavaScript 對照講義。</p>
+
+  <div class="grid">
+    <div class="card">
+      <div>
+        <h2>星核皇冠大冒險（8 大章節融合）</h2>
+        <p>先寫劇情，再用萬用函式積木與狀態機切換 8 種關卡類型（上帝視角、密碼鎖、縱向射擊、橫向飛行、恐龍跑酷、偽 3D F1 賽車、接寶物、爬高塔魔王戰），含全章 SVG 圖解與階段式增量開發。</p>
+      </div>
+      <div>
+        <a class="btn" href="星核皇冠大冒險_劇情融合講義.html">開啟講義</a>
+        <a class="btn sec" href="星核皇冠大冒險_完整版.js">完整 JS 檔</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>迷宮冒險遊戲（階段式增量講義）</h2>
+        <p>從零開始打造完整迷宮遊戲（地圖編輯、動畫、AI 追蹤、四種道具、100ms 統一計時器、鑰匙開門、四向射擊、BOSS 戰、雙向傳送門），含 14 單元增量清單與原理圖解。</p>
+      </div>
+      <div>
+        <a class="btn" href="迷宮教學講義-從零開始-HTML積木版.html">開啟講義</a>
+        <a class="btn sec" href="完整版.js">完整 JS 檔</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>MakeCode Arcade 從零到融合</h2>
+        <p>由淺入深 11 款經典遊戲、萬用函式積木大字典與跨類型混合創作範例。</p>
+      </div>
+      <div>
+        <a class="btn" href="MakeCode_Arcade_從零到融合_完整教學講義.html">開啟講義</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2>奇幻大冒險 11 合 1 主線串接</h2>
+        <p>將 11 個獨立關卡透過主線架構串接成一套完整冒險作品的教學講義與程式碼。</p>
+      </div>
+      <div>
+        <a class="btn" href="奇幻大冒險_11合1主線串接講義.html">開啟講義</a>
+        <a class="btn sec" href="奇幻大冒險_11合1_完整版.js">完整 JS 檔</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
