@@ -201,6 +201,9 @@
   .js-pane .str { color: #86efac; }
   .js-pane .num { color: #fca5a5; }
   .js-pane .cm { color: #94a3b8; }
+  .badge-add { display: inline-block; background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 5px; padding: 1px 7px; font-size: 11.5px; font-weight: 700; margin-right: 4px; }
+  .badge-mod { display: inline-block; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; border-radius: 5px; padding: 1px 7px; font-size: 11.5px; font-weight: 700; margin-right: 4px; }
+  .stage-diff { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; margin: 10px 0; font-size: 13.5px; line-height: 1.65; }
   body.hide-js .js-section { display: none; }
 
   .legend-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
@@ -225,7 +228,7 @@
 
 <h1>迷宮冒險遊戲（HTML 積木＋JS 對照版）</h1>
 <p class="sub">從零開始的 MakeCode Arcade 講義 · 全部用中文積木 · 給完全的初學者</p>
-<p><span class="tag">迷宮</span><span class="tag">MakeCode Arcade</span><span class="tag">HTML 積木程式</span><span class="tag">JS 對照</span></p>
+<p><span class="tag">迷宮</span><span class="tag">MakeCode Arcade</span><span class="tag">階段式增量開發</span><span class="tag">HTML 積木＋JS 對照</span></p>
 
 <div class="links">
   <a href="https://makecode.com/_KD4d3AKiwWuc" target="_blank" rel="noopener">▶ 先玩玩完成版</a>
@@ -301,6 +304,10 @@
 </ol>
 <div class="why"><b>為什麼：</b>牆壁是地圖的屬性，不是程式。主角、敵人、子彈撞到設為牆壁的磚都會被擋下來，程式不用再一格一格檢查。門也是一種牆，只是之後我們會用程式把它「打開」。</div>
 <div class="try"><b>試試看：</b>先不做主角，直接看模擬器，地圖有沒有照你畫的樣子出現？牆和路的位置對不對？</div>
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span>場景積木 <code>設定地圖為</code>、三種地圖磚（牆 / 路 / 門）與牆壁屬性設定。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span>第 1 階段從零開始，尚無舊程式需要修改！</div>
+</div>
 
 <h2 id="u2">單元二：主角小明，會走路</h2>
 <div class="goal"><b>想要：</b>一個主角小明出生在迷宮左上角，按方向鍵就能走路，鏡頭跟著他跑。</div>
@@ -319,6 +326,10 @@
 <div class="why"><b>為什麼：</b>速度不要寫死 100，寫成變數 <code>正常速度</code>（在開局設為 <code>100</code>）。之後撿到加快道具，只要改速度，移動積木不用重拉。出生點 <code>(1, 1)</code> 是「地圖格子座標」（第 1 欄、第 1 列，左上角的路），鏡頭跟隨讓地圖比畫面大時，畫面會跟著小明走。</div>
 <div class="try"><b>試試看：</b>先在「當啟動時」呼叫一次 <code>產生小明</code>（正式寫法在單元十四），按方向鍵，小明會不會走？撞到牆會不會停下來？</div>
 <div class="stuck"><b>卡關了？</b>小明不動，先檢查三件事：有沒有呼叫函式、移動積木的精靈是不是小明、出生點是不是在「路」上。</div>
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span>變數 <code>小明</code>、<code>正常速度 = 100</code>、函式 <code>產生小明()</code>（建精靈、置於 (1,1)、<code>cameraFollowSprite(小明)</code>、方向鍵移動）。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span><code>當啟動時</code>：保留單元一的「設定地圖」，在其下方新增設定 <code>正常速度 = 100</code> 並呼叫 <code>產生小明()</code>。</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（產生小明）</div>
@@ -373,6 +384,10 @@
 <div class="why"><b>為什麼：</b>面向另外存成變數 <code>面向</code>（開局預設 <code>"下"</code>），站著不動時速度是 0 也不會洗掉方向。裡面那層「如果面向 ≠ "左"」避免動畫每一格重播造成閃爍。向左走動畫可從「進階 → 擴展 → <code>animation</code>」建立多張影格綁定到小明，或直接用圖片切換。</div>
 <div class="try"><b>試試看：</b>往四個方向走再停下來，臉有沒有留在最後的方向？</div>
 
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span>變數 <code>面向 = "下"</code>、四個方向鍵 <code>Pressed</code> 事件與 <code>characterAnimations</code> 走路動畫。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span><code>當啟動時</code>：新增初始值 <code>面向 = "下"</code>（這個變數之後也會被單元十一的四向射擊重複利用！）。</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元三：面向與動畫）</div>
@@ -427,6 +442,10 @@
 <div class="why"><b>為什麼：</b>事件裡的 <code>otherSprite</code> 就是被碰到的那個食物，先銷毀才不會一直加分；吃一個補一個，迷宮裡永遠有 8 個食物。</div>
 <div class="stuck"><b>卡關了？</b>食物吃不到，檢查種類是不是 <code>Food</code>、是不是放在「路」上（放在牆裡永遠碰不到）。</div>
 
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span>陣列變數 <code>食物圖的陣列</code>、函式 <code>產生食物(數量)</code>、碰撞事件 <code>onOverlap(Player, Food)</code>。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span><code>當啟動時</code>：補上設定 <code>食物圖的陣列</code>（紅果 / 綠果 / 藍果），並呼叫 <code>產生食物(8)</code>。</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元四：產生食物與吃食物）</div>
@@ -502,6 +521,10 @@ sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.Food, <s
     <li>巡邏前要先「取消跟隨」，不然追擊和亂走兩個指令會打架。距離公式 <code>√((敵人x-小明x)² + (敵人y-小明y)²)</code> 可用「數學」分類裡的「平方根」與「乘法」積木拼出來。</li>
   </ul>
 </div>
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span>函式 <code>產生敵人(數量)</code>（撞牆反彈開啟）、定時事件 <code>onUpdateInterval(300)</code>（距離 &lt; 60 追人，否則隨機巡邏）。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span><code>當啟動時</code>：在生成食物之後，補上呼叫 <code>產生敵人(5)</code>。</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元五：產生敵人與 AI）</div>
@@ -559,6 +582,10 @@ game.<span class="fn">onUpdateInterval</span>(<span class="num">500</span>, <spa
 <div class="why"><b>為什麼：</b><code>無敵剩餘</code> 與 <code>受傷保護剩餘</code> 都是數字變數（預設 <code>0</code>），由單元八的 0.1 秒計時器負責自動倒數。這樣不用 <code>pause</code> 就能做到 1 秒無敵保護，不會卡住其他程式！</div>
 
 <div class="try"><b>試試看：</b>故意撞敵人，生命有沒有變 2？馬上再撞一次，有沒有扣？等 1 秒再撞，有沒有扣？</div>
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span>變數 <code>受傷保護剩餘</code>、<code>info.setLife(3)</code>、碰撞事件 <code>onOverlap(Player, Enemy)</code>（扣 1 滴血＋設 <code>受傷保護剩餘 = 10</code>）。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span><code>當啟動時</code>：補上 <code>生命 = 3</code> 與 <code>受傷保護剩餘 = 0</code>（倒數歸零機制將在單元八統一完成）。</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元六：碰到敵人扣命與無敵反殺）</div>
@@ -657,6 +684,10 @@ game.<span class="fn">onUpdateInterval</span>(<span class="num">500</span>, <spa
 
 <div class="why"><b>為什麼光圈不用「跟隨」而用「當遊戲更新時設位置」？</b>在加速 300 奔跑時，<code>follow</code> 會讓光圈稍微慢半拍拖在後面；直接在「當遊戲更新時」把光圈位置設成 <code>(小明.x, 小明.y)</code>，光圈就會零延遲死死貼在小明身上！</div>
 <div class="try"><b>試試看：</b>四種道具各撿一次：跑速有沒有變快？小明有沒有變身？無敵光圈有沒有緊貼小明？全滅後敵人有沒有清空並 +100？</div>
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span>4 個 <code>SpriteKind</code>（加速 / 變身 / 無敵 / 全滅）、變數（<code>加速速度=300 / 變身速度=200 / 加速剩餘 / 變身剩餘 / 無敵剩餘</code>）、函式 <code>產生四種道具()</code> 與 <code>更新主角速度()</code>、4 個道具碰撞事件。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span>① <code>當啟動時</code> 補上速度變數與 <code>產生四種道具()</code>；② <b>修改單元六</b>：在 <code>onOverlap(Player, Enemy)</code> 最前面加上「如果 <code>無敵剩餘 &gt; 0</code> → 直接消滅敵人＋20 分，不扣命」！</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元七：四種道具與更新速度）</div>
@@ -707,6 +738,29 @@ sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.全滅�
 <div class="why"><b>為什麼：</b>時間單位是「0.1 秒」，所以 30＝3 秒、50＝5 秒、100＝10 秒。所有效果共用一個計時器，遊戲永遠不會被 <code>pause</code> 凍住！</div>
 <div class="try"><b>試試看：</b>撿加快道具數 3 秒，速度有沒有自己變回來？撿變身數 5 秒，小明有沒有變回原樣？</div>
 
+<div class="goal"><b>單元八原理圖解｜為什麼不用 <code>pause()</code>，改用「100ms 統一計時器」？</b>
+  <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin:8px 0;">
+    <svg viewBox="0 0 800 165" style="width:100%;height:auto;display:block;font-family:system-ui,-apple-system,sans-serif;">
+      <rect x="16" y="14" width="370" height="136" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5"/>
+      <text x="32" y="34" font-size="12" font-weight="700" fill="#991b1b">❌ 如果用 pause(5000) 會發生什麼事？</text>
+      <text x="32" y="58" font-size="10.5" fill="#334155">1. 吃到加速道具 → 卡在 pause(5000) 等 5 秒</text>
+      <text x="32" y="76" font-size="10.5" fill="#334155">2. 中途又吃到無敵 → 兩個倒數互相打架</text>
+      <text x="32" y="94" font-size="10.5" font-weight="700" fill="#dc2626">3. 時間還沒到無法中途續杯或同時開多種效果！</text>
+      <text x="32" y="124" font-size="10" fill="#7f1d1d">在遊戲裡，pause() 會把單一事件線程凍住。</text>
+
+      <rect x="404" y="14" width="380" height="136" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="420" y="34" font-size="12" font-weight="700" fill="#166534">✅ 每 100ms 統一扣 1（狀態計時器）</text>
+      <text x="420" y="58" font-size="10.5" fill="#334155">吃到道具時只設數字：例如 加速剩餘 = 50（= 5 秒）</text>
+      <text x="420" y="76" font-size="10.5" font-weight="700" fill="#15803d">每 0.1 秒把所有大於 0 的剩餘變數同時減 1！</text>
+      <text x="420" y="96" font-size="10.5" fill="#334155">剛歸零的那一刻（== 0）自動恢復速度與原圖，</text>
+      <text x="420" y="114" font-size="10.5" font-weight="700" fill="#166534">所有道具、無敵、冷卻都能同時各自倒數互不干擾！</text>
+    </svg>
+  </div>
+</div>
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span><code>game.onUpdateInterval(100)</code> 統一倒數器（每 0.1 秒把加速 / 變身 / 無敵 / 受傷保護各減 1，歸零時自動復原）。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span>完全串接單元六的 <code>受傷保護剩餘</code> 與單元七的 <code>加速 / 變身 / 無敵剩餘</code>，並於歸零時呼叫 <code>更新主角速度()</code>。</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元八：100ms 總倒數計時器）</div>
@@ -777,6 +831,10 @@ sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.全滅�
 
 <div class="why"><b>為什麼：</b>「有鑰匙」是布林值（是/否），且「開門提示冷卻」避免撞牆時每幀都洗版喊話。</div>
 <div class="stuck"><b>卡關了？</b>門打不開，檢查撞牆事件認的磚是不是你畫的那塊粉紅門磚，以及 <code>有鑰匙</code> 是否真的變成 <code>true</code>。</div>
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span>變數 <code>有鑰匙 = false</code>、<code>開門提示冷卻</code>、<code>SpriteKind.鑰匙類別</code>、<code>產生鑰匙()</code>、<code>onOverlap(Player, 鑰匙類別)</code> 與 <code>onOverlapTile(門)</code>。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span>① <code>當啟動時</code> 補上 <code>有鑰匙 = false</code>、<code>開門提示冷卻 = 0</code> 與 <code>產生鑰匙()</code>；② <b>修改單元八</b>：在 100ms 倒數器補上 <code>開門提示冷卻</code> 減 1。</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元九：產生鑰匙與開門）</div>
@@ -837,6 +895,10 @@ scene.<span class="fn">onHitWall</span>(SpriteKind.Player, <span class="kw">func
 </div>
 
 <div class="why"><b>為什麼：</b>終點一定要用獨立的自訂種類 <code>終點類別</code>，不能跟食物或道具共用；且開局要先呼叫 <code>開始倒數</code>，<code>當倒數結束時</code> 才會觸發。</div>
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span>函式 <code>產生終點()</code>、<code>scene.onOverlapTile(終點)</code> 勝利、<code>info.onCountdownEnd</code> 時間到失敗。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span><code>當啟動時</code>：補上呼叫 <code>產生終點()</code> 與 <code>info.startCountdown(60)</code>。</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元十：產生終點、勝利與倒數結束）</div>
@@ -891,6 +953,10 @@ info.<span class="fn">onCountdownEnd</span>(<span class="kw">function</span> () 
 
 <div class="why"><b>為什麼：</b>射擊方向看的是變數 <code>面向</code>（單元三存好的），不是當下速度；否則站著不動速度是 0 就不知道往哪射！</div>
 <div class="try"><b>試試看：</b>四個方向各射一次，對著牆射有沒有一碰牆就消失？快速連按 A 鍵是不是約 0.3 秒才能射一發？</div>
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span>變數 <code>射擊冷卻剩餘</code>、<code>controller.A</code> 依 <code>面向</code> 發射四向子彈、<code>onOverlap(Projectile, Enemy)</code> 射殺小怪、<code>onHitWall(Projectile)</code> 撞牆銷毀。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span>① <b>複用單元三</b>建立的 <code>面向</code> 變數決定射擊方向；② <b>修改單元八</b>：在 100ms 倒數器補上 <code>射擊冷卻剩餘</code> 減 1。</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元十一：四方向射擊與撞牆銷毀）</div>
@@ -968,6 +1034,10 @@ scene.<span class="fn">onHitWall</span>(SpriteKind.Projectile, <span class="kw">
 
 <div class="why"><b>為什麼：</b>血量判斷要用 <code>≤ 0</code> 而非 <code>= 0</code>，萬一同瞬間兩發子彈打中讓血量從 1 跳到 -1，用 <code>= 0</code> 會永遠打不死！計時器先檢查 <code>BOSS還活著</code> 才追蹤，避免 BOSS 死後出錯。</div>
 <div class="try"><b>試試看：</b>對 BOSS 射 10 下有沒有倒下並 +500 分？打 9 下停手，BOSS 還在不在？</div>
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span><code>SpriteKind.BOSS類別</code>、變數 <code>BOSS</code> 與 <code>老大血量 = 10</code>、函式 <code>產生BOSS()</code>、<code>onOverlap(Projectile, BOSS類別)</code> 與 <code>onOverlap(Player, BOSS類別)</code>。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span>① <code>當啟動時</code> 補上 <code>老大血量 = 10</code> 與 <code>產生BOSS()</code>；② <b>修改單元五</b>：在 <code>onUpdateInterval(300)</code> AI 裡補上讓 <code>BOSS</code> 也追蹤小明。</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元十二：產生 BOSS、血量、追蹤與射殺小怪）</div>
@@ -1038,6 +1108,36 @@ game.<span class="fn">onUpdateInterval</span>(<span class="num">200</span>, <spa
 
 <div class="why"><b>為什麼：</b>落地要放在「門旁邊」的 <code>(32, 7)</code> 或 <code>(2, 3)</code>，不能直接放在門上，再加上 1.5 秒冷卻雙重保險，才不會在兩扇門之間無限來回傳送！</div>
 <div class="try"><b>試試看：</b>走進 A 門有沒有出現在地圖右邊？馬上走進 B 門有沒有回到左邊？</div>
+<div class="goal"><b>單元十三原理圖解｜雙向傳送門如何防止「無限來回傳送」？</b>
+  <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin:8px 0;">
+    <svg viewBox="0 0 800 145" style="width:100%;height:auto;display:block;font-family:system-ui,-apple-system,sans-serif;">
+      <rect x="16" y="12" width="768" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+      <rect x="44" y="42" width="78" height="44" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="83" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">門 A (3, 2)</text>
+      <text x="83" y="77" text-anchor="middle" font-size="9.5" fill="#1d4ed8">左邊入口</text>
+
+      <rect x="142" y="48" width="68" height="34" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="176" y="69" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">落點 (2,3)</text>
+
+      <path d="M 122 46 Q 395 16, 608 46" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="365" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">進 A 門 → 放到 B 門「旁邊」 (32, 7) ＋ 設冷卻 = 15 (1.5秒)</text>
+
+      <path d="M 678 86 Q 420 116, 210 82" fill="none" stroke="#9333ea" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="445" y="118" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6b21a8">進 B 門 → 放到 A 門「旁邊」 (2, 3) ＋ 設冷卻 = 15 (1.5秒)</text>
+
+      <rect x="590" y="48" width="68" height="34" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="624" y="69" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">落點 (32,7)</text>
+
+      <rect x="678" y="42" width="78" height="44" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+      <text x="717" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#4c1d95">門 B (33, 7)</text>
+      <text x="717" y="77" text-anchor="middle" font-size="9.5" fill="#6d28d9">右邊出口</text>
+    </svg>
+  </div>
+</div>
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段新增</span><code>SpriteKind.門的類別</code>、變數 <code>傳送門A / 傳送門B / 傳送冷卻剩餘</code>、<code>產生傳送門()</code> 與 <code>onOverlap(Player, 門的類別)</code>。</div>
+  <div><span class="badge-mod">✎ 修改舊程式</span>① <code>當啟動時</code> 補上 <code>傳送冷卻剩餘 = 0</code> 與 <code>產生傳送門()</code>；② <b>修改單元八</b>：在 100ms 倒數器補上 <code>傳送冷卻剩餘</code> 減 1。</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元十三：產生傳送門與雙向傳送）</div>
@@ -1077,6 +1177,10 @@ sprites.<span class="fn">onOverlap</span>(SpriteKind.Player, SpriteKind.門的�
   </div>
 </div>
 
+<div class="stage-diff">
+  <div><span class="badge-add">+ 本階段總整</span>將單元一～十三的所有初始變數歸零、<code>foodImgs</code> 陣列設定、函式呼叫順序與開場 <code>splash + startCountdown(60)</code> 組進 <code>當啟動時</code>。</div>
+  <div><span class="badge-mod">✎ 最後檢查</span>確認 <code>當啟動時</code> 先設地圖與圖片陣列，再依序生出小明、食物、敵人、BOSS、終點、鑰匙、傳送門、四種道具！</div>
+</div>
 <div class="js-section">
   <div class="compare-col js-col">
     <div class="compare-head">對應 JavaScript（單元十四：開局組裝）</div>
